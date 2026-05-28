@@ -1,0 +1,3 @@
+@fhe.compiler({"x": "encrypted", "y": "encrypted"})
+def g(x, y):
+    return x * y

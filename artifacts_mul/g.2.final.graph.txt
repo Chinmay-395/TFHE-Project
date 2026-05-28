@@ -1,0 +1,4 @@
+%0 = x                       # EncryptedScalar<uint2>        ∈ [0, 3]
+%1 = y                       # EncryptedScalar<uint2>        ∈ [0, 3]
+%2 = multiply(%0, %1)        # EncryptedScalar<uint4>        ∈ [0, 9]
+return %2

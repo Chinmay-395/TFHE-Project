@@ -1,0 +1,6 @@
+module {
+  func.func @g(%arg0: !FHE.eint<3>, %arg1: !FHE.eint<3>) -> !FHE.eint<4> {
+    %0 = "FHE.mul_eint"(%arg0, %arg1) : (!FHE.eint<3>, !FHE.eint<3>) -> !FHE.eint<4>
+    return %0 : !FHE.eint<4>
+  }
+}
