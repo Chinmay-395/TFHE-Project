@@ -1,0 +1,115 @@
+# -------------------------
+# Python cache / build files
+# -------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# -------------------------
+# Virtual environments
+# DO NOT commit Concrete / Concrete-ML local envs
+# -------------------------
+.venv/
+venv/
+env/
+ENV/
+concrete-env/
+concrete-ml-env/
+concrete_ml_env/
+fhe-env/
+.fhe-env/
+.direnv/
+
+# -------------------------
+# Jupyter / notebooks
+# -------------------------
+.ipynb_checkpoints/
+
+# -------------------------
+# Environment variables / secrets
+# -------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pub
+secrets/
+private/
+credentials/
+token*
+*_token*
+*_secret*
+
+# -------------------------
+# Concrete / FHE generated artifacts
+# -------------------------
+.concrete/
+artifacts/
+outputs/
+generated/
+compilation/
+compiled/
+mlir-dumps/
+fhe-dumps/
+*.so
+*.dylib
+*.dll
+*.o
+*.a
+*.bc
+*.ll
+*.mlir.tmp
+
+# Concrete client/server/key artifacts
+client.zip
+server.zip
+keys.zip
+*_keys/
+*keys*/
+secret_keys/
+evaluation_keys/
+client_parameters.json
+server_parameters.json
+parameters.json
+*.enc
+*.ciphertext
+*.ct
+*.sk
+*.ksk
+*.bsk
+
+# -------------------------
+# Large profiling / benchmark outputs
+# -------------------------
+*.qdrep
+*.nsys-rep
+*.sqlite
+*.prof
+*.trace
+*.log
+
+# -------------------------
+# OS / editor files
+# -------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------------------------
+# Optional: local data
+# -------------------------
+data/raw/
+data/private/
+EOF
