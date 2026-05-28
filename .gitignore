@@ -1,3 +1,5 @@
+# My personal settings
+*.code-workspace
 # -------------------------
 # Python cache / build files
 # -------------------------
@@ -113,3 +115,9 @@ Thumbs.db
 data/raw/
 data/private/
 EOF
+# Local toolchains and environments - do not commit
+.toolchains/
+.venvs/
+.venv/
+venv/
+env/
