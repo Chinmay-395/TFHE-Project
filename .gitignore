@@ -125,3 +125,6 @@ env/
 # Rust build output
 target/
 **/target/
+
+# Local cloned upstream repositories - do not commit
+repos/
