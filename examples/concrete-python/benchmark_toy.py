@@ -1,8 +1,110 @@
 import argparse
 import os
 import statistics
+import subprocess
+import sys
+import tempfile
 import time
 from pathlib import Path
+
+CAPTURE_ENV_VAR = "BENCHMARK_TOY_OUTPUT_CAPTURED"
+CONSOLE_OUTPUT_FILENAME = "console_output.txt"
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--gpu",
+        action="store_true",
+        help="Compile and run with GPU backend. Requires Concrete GPU wheel and CUDA-capable machine.",
+    )
+    parser.add_argument(
+        "--x",
+        type=int,
+        default=5,
+        help="Input value to test. Must be inside the inputset range.",
+    )
+    parser.add_argument(
+        "--input-max",
+        type=int,
+        default=8,
+        help="Compile inputset will be range(input_max). Default range(8), valid x = 0..7.",
+    )
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=100,
+        help="Number of encrypted run() repetitions to benchmark after warmup.",
+    )
+    parser.add_argument(
+        "--warmups",
+        type=int,
+        default=10,
+        help="Number of warmup encrypted run() calls before measuring.",
+    )
+    parser.add_argument(
+        "--artifacts-dir",
+        type=str,
+        default=None,
+        help="Directory for artifacts and console output. Defaults to artifacts_toy_cpu or artifacts_toy_gpu.",
+    )
+    return parser.parse_args()
+
+
+def get_artifacts_dir(args):
+    default_dir = "artifacts_toy_gpu" if args.gpu else "artifacts_toy_cpu"
+    return Path(args.artifacts_dir or default_dir)
+
+
+def run_and_capture_output(args):
+    artifacts_dir = get_artifacts_dir(args)
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    output_path = artifacts_dir / CONSOLE_OUTPUT_FILENAME
+
+    env = os.environ.copy()
+    env[CAPTURE_ENV_VAR] = "1"
+    command = [sys.executable, "-u", str(Path(__file__).resolve()), *sys.argv[1:]]
+
+    temporary_output = tempfile.NamedTemporaryFile(
+        mode="w",
+        encoding="utf-8",
+        prefix=f".{artifacts_dir.name}-",
+        suffix=".log",
+        dir=artifacts_dir.parent,
+        delete=False,
+    )
+    temporary_path = Path(temporary_output.name)
+
+    try:
+        with temporary_output as output_file:
+            process = subprocess.Popen(
+                command,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+            )
+            assert process.stdout is not None
+            for line in process.stdout:
+                sys.stdout.write(line)
+                sys.stdout.flush()
+                output_file.write(line)
+                output_file.flush()
+
+        return_code = process.wait()
+        artifacts_dir.mkdir(parents=True, exist_ok=True)
+        temporary_path.replace(output_path)
+        return return_code
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise
+
+
+# Re-run under a pipe before importing Concrete so native output is captured too.
+if __name__ == "__main__" and os.environ.get(CAPTURE_ENV_VAR) != "1":
+    raise SystemExit(run_and_capture_output(parse_args()))
+
 
 # Optional: set these before importing/using Concrete runtime heavily.
 # You can also set them in the shell instead.
@@ -56,43 +158,7 @@ def get_stat(circuit, key):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--gpu",
-        action="store_true",
-        help="Compile and run with GPU backend. Requires Concrete GPU wheel and CUDA-capable machine.",
-    )
-    parser.add_argument(
-        "--x",
-        type=int,
-        default=5,
-        help="Input value to test. Must be inside the inputset range.",
-    )
-    parser.add_argument(
-        "--input-max",
-        type=int,
-        default=8,
-        help="Compile inputset will be range(input_max). Default range(8), valid x = 0..7.",
-    )
-    parser.add_argument(
-        "--runs",
-        type=int,
-        default=100,
-        help="Number of encrypted run() repetitions to benchmark after warmup.",
-    )
-    parser.add_argument(
-        "--warmups",
-        type=int,
-        default=10,
-        help="Number of warmup encrypted run() calls before measuring.",
-    )
-    parser.add_argument(
-        "--artifacts-dir",
-        type=str,
-        default="artifacts_toy_gpu" ,
-        help="Directory where Concrete debug artifacts will be exported.",
-    )
-    args = parser.parse_args()
+    args = parse_args()
 
     if args.x < 0 or args.x >= args.input_max:
         raise ValueError(
@@ -121,8 +187,12 @@ def main():
             print("Continuing anyway; compile will fail if GPU support is missing.")
             print()
 
-    artifacts_dir = Path(args.artifacts_dir)
+    artifacts_dir = get_artifacts_dir(args)
     artifacts_dir.mkdir(parents=True, exist_ok=True)
+
+    console_output_path = artifacts_dir / CONSOLE_OUTPUT_FILENAME
+    print(f"Console output saved to: {console_output_path.resolve()}")
+    print()
 
     artifacts = fhe.DebugArtifacts(str(artifacts_dir))
 

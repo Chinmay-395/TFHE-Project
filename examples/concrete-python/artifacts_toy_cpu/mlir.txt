@@ -1,0 +1,10 @@
+module {
+  func.func @toy(%arg0: !FHE.eint<3>) -> !FHE.eint<6> {
+    %c2_i3 = arith.constant 2 : i3
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %c1_i2 = arith.constant 1 : i2
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}

@@ -1,0 +1,2095 @@
+/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.venvs/concrete/lib/python3.10/site-packages/concrete/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  __import__("pkg_resources").declare_namespace(__name__)
+Backend requested: CPU
+Inputset: range(8)
+Test input x = 5
+
+Console output saved to: /home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/examples/concrete-python/artifacts_toy_cpu/console_output.txt
+
+##################################################
+### ComputeFHEConstraintOnFHE pipeline
+// -----// IR Dump Before Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !FHE.eint<3>) -> !FHE.eint<6> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+Canonicalizer
+'func.func' Pipeline
+  MANP
+  MaxMANP
+
+// -----// IR Dump Before Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !FHE.eint<3>) -> !FHE.eint<6> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) {MANP = 1 : ui1, SMANP = 1 : ui1} : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) {MANP = 1 : ui1, SMANP = 1 : ui1} : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+
+
+ConcreteOptimizer Dag: toy
+Arg <block argument> of type '!FHE.eint<3>' at index: 0 !FHE.eint<3>
+Instr %c1_i2 = arith.constant 1 : i2
+Instr %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+Instr %0 = "FHE.apply_lookup_table"(%arg0, %cst) {MANP = 1 : ui1, SMANP = 1 : ui1} : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+Ignoring as input %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+Instr %1 = "FHE.add_eint_int"(%0, %c1_i2) {MANP = 1 : ui1, SMANP = 1 : ui1} : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+Ignoring as input %c1_i2 = arith.constant 1 : i2
+Instr func.return %1 : !FHE.eint<6>
+0 <- Input { out_precision: 3, out_shape: Shape { dimensions_size: [] } }
+1 <- Lut { input: OperatorIndex(0), table: FunctionTable { values: [] }, out_precision: 6 }
+2 <- MaxNoise { inputs: [OperatorIndex(1)], out_shape: Shape { dimensions_size: [] } }
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+Canonicalizer
+'func.func' Pipeline
+  MANP
+  MaxMANP
+  ConcreteOptimizer
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0122 seconds
+
+  ----Wall Time----  ----Name----
+    0.0009 (  7.2%)  Canonicalizer
+    0.0060 ( 48.9%)  'func.func' Pipeline
+    0.0002 (  1.8%)    MANP
+    0.0000 (  0.3%)    MaxMANP
+    0.0057 ( 46.3%)    ConcreteOptimizer
+    0.0053 ( 43.5%)  Rest
+    0.0122 (100.0%)  Total
+##################################################
+### MaterializeOptimizerPartitionFrontiers pipeline
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+'func.func' Pipeline
+  OptimizerPartitionFrontierMaterializationPass
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0002 seconds
+
+  ----Wall Time----  ----Name----
+    0.0001 ( 53.9%)  'func.func' Pipeline
+    0.0001 ( 32.7%)    OptimizerPartitionFrontierMaterializationPass
+    0.0001 ( 32.8%)  Rest
+    0.0002 (100.0%)  Total
+##################################################
+### FHELinalgToLinalg pipeline
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+'func.func' Pipeline
+  FHETensorOpsToLinalg
+  LinalgGeneralization
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0005 seconds
+
+  ----Wall Time----  ----Name----
+    0.0004 ( 83.3%)  'func.func' Pipeline
+    0.0002 ( 34.9%)    FHETensorOpsToLinalg
+    0.0002 ( 42.6%)    LinalgGeneralization
+    0.0001 ( 13.1%)  Rest
+    0.0005 (100.0%)  Total
+##################################################
+### TileMarkedLinalg pipeline
+// -----// IR Dump Before LinalgTiling (fhe-linalg-tiling) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !FHE.eint<3> {TFHE.OId = 0 : i32}) -> !FHE.eint<6> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) {MANP = 1 : ui1, TFHE.OId = array<i32: 1>} : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) {MANP = 1 : ui1, TFHE.OId = 2 : i32} : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+
+
+// -----// IR Dump Before LinalgFillToLinalgGeneric (linalg-fill-to-linalg-generic) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !FHE.eint<3> {TFHE.OId = 0 : i32}) -> !FHE.eint<6> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) {MANP = 1 : ui1, TFHE.OId = array<i32: 1>} : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) {MANP = 1 : ui1, TFHE.OId = 2 : i32} : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+LinalgTiling
+LinalgFillToLinalgGeneric
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0048 seconds
+
+  ----Wall Time----  ----Name----
+    0.0002 (  3.5%)  LinalgTiling
+    0.0001 (  1.8%)  LinalgFillToLinalgGeneric
+    0.0046 ( 94.6%)  Rest
+    0.0048 (100.0%)  Total
+##################################################
+### transformHighLevelFHEOps pipeline
+// -----// IR Dump Before FHEMaxTransform (fhe-max-transform) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !FHE.eint<3> {TFHE.OId = 0 : i32}) -> !FHE.eint<6> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) {MANP = 1 : ui1, TFHE.OId = array<i32: 1>} : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) {MANP = 1 : ui1, TFHE.OId = 2 : i32} : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+'func.func' Pipeline
+  EncryptedMulToDoubleTLU
+FHEMaxTransform
+'func.func' Pipeline
+  DynamicTLU
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0008 seconds
+
+  ----Wall Time----  ----Name----
+    0.0001 (  7.3%)  'func.func' Pipeline
+    0.0000 (  5.3%)    EncryptedMulToDoubleTLU
+    0.0001 ( 12.9%)  FHEMaxTransform
+    0.0001 (  6.7%)  'func.func' Pipeline
+    0.0000 (  5.0%)    DynamicTLU
+    0.0005 ( 69.3%)  Rest
+    0.0008 (100.0%)  Total
+##################################################
+### LinalgToLoops pipeline
+// -----// IR Dump Before LinalgGenericOpWithTensorsToLoops (linalg-generic-op-with-tensors-to-loops) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !FHE.eint<3> {TFHE.OId = 0 : i32}) -> !FHE.eint<6> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) {MANP = 1 : ui1, TFHE.OId = array<i32: 1>} : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) {MANP = 1 : ui1, TFHE.OId = 2 : i32} : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+LinalgGenericOpWithTensorsToLoops
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0027 seconds
+
+  ----Wall Time----  ----Name----
+    0.0001 (  5.4%)  LinalgGenericOpWithTensorsToLoops
+    0.0026 ( 94.6%)  Rest
+    0.0027 (100.0%)  Total
+##################################################
+### FHEToTFHEScalar pipeline
+// -----// IR Dump Before FHEToTFHEScalar (fhe-to-tfhe-scalar) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !FHE.eint<3> {TFHE.OId = 0 : i32}) -> !FHE.eint<6> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) {MANP = 1 : ui1, TFHE.OId = array<i32: 1>} : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) {MANP = 1 : ui1, TFHE.OId = 2 : i32} : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+
+
+// -----// IR Dump After FHEToTFHEScalar (fhe-to-tfhe-scalar) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk?> {TFHE.OId = 0 : i32}) -> !TFHE.glwe<sk?> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 42 : i32} : (tensor<8xi64>) -> tensor<42xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {TFHE.OId = 1 : i32, key = #TFHE.ksk<sk?, sk?, -1, -1>} : (!TFHE.glwe<sk?>) -> !TFHE.glwe<sk?>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {TFHE.OId = 1 : i32, key = #TFHE.bsk<sk?, sk?, -1, -1, -1, -1>} : (!TFHE.glwe<sk?>, tensor<42xi64>) -> !TFHE.glwe<sk?>
+    %3 = arith.extsi %c1_i2 : i2 to i64
+    %c57_i64 = arith.constant 57 : i64
+    %4 = arith.shli %3, %c57_i64 : i64
+    %5 = "TFHE.add_glwe_int"(%2, %4) {TFHE.OId = 2 : i32} : (!TFHE.glwe<sk?>, i64) -> !TFHE.glwe<sk?>
+    return %5 : !TFHE.glwe<sk?>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+FHEToTFHEScalar
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0017 seconds
+
+  ----Wall Time----  ----Name----
+    0.0005 ( 27.5%)  FHEToTFHEScalar
+    0.0013 ( 72.5%)  Rest
+    0.0017 (100.0%)  Total
+##################################################
+### TFHEOptimization pipeline
+// -----// IR Dump Before TFHEOptimization (tfhe-optimization) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk?> {TFHE.OId = 0 : i32}) -> !TFHE.glwe<sk?> {
+    %c1_i2 = arith.constant 1 : i2
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 42 : i32} : (tensor<8xi64>) -> tensor<42xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {TFHE.OId = 1 : i32, key = #TFHE.ksk<sk?, sk?, -1, -1>} : (!TFHE.glwe<sk?>) -> !TFHE.glwe<sk?>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {TFHE.OId = 1 : i32, key = #TFHE.bsk<sk?, sk?, -1, -1, -1, -1>} : (!TFHE.glwe<sk?>, tensor<42xi64>) -> !TFHE.glwe<sk?>
+    %3 = arith.extsi %c1_i2 : i2 to i64
+    %c57_i64 = arith.constant 57 : i64
+    %4 = arith.shli %3, %c57_i64 : i64
+    %5 = "TFHE.add_glwe_int"(%2, %4) {TFHE.OId = 2 : i32} : (!TFHE.glwe<sk?>, i64) -> !TFHE.glwe<sk?>
+    return %5 : !TFHE.glwe<sk?>
+  }
+}
+
+
+// -----// IR Dump After TFHEOptimization (tfhe-optimization) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk?> {TFHE.OId = 0 : i32}) -> !TFHE.glwe<sk?> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 42 : i32} : (tensor<8xi64>) -> tensor<42xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {TFHE.OId = 1 : i32, key = #TFHE.ksk<sk?, sk?, -1, -1>} : (!TFHE.glwe<sk?>) -> !TFHE.glwe<sk?>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {TFHE.OId = 1 : i32, key = #TFHE.bsk<sk?, sk?, -1, -1, -1, -1>} : (!TFHE.glwe<sk?>, tensor<42xi64>) -> !TFHE.glwe<sk?>
+    %3 = "TFHE.add_glwe_int"(%2, %c144115188075855872_i64) {TFHE.OId = 2 : i32} : (!TFHE.glwe<sk?>, i64) -> !TFHE.glwe<sk?>
+    return %3 : !TFHE.glwe<sk?>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+TFHEOptimization
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0041 seconds
+
+  ----Wall Time----  ----Name----
+    0.0012 ( 29.7%)  TFHEOptimization
+    0.0029 ( 70.3%)  Rest
+    0.0041 (100.0%)  Total
+##################################################
+### TFHEOperationTransformations pipeline
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+'func.func' Pipeline
+  TFHEOperationTransformations
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0002 seconds
+
+  ----Wall Time----  ----Name----
+    0.0001 ( 67.6%)  'func.func' Pipeline
+    0.0001 ( 58.7%)    TFHEOperationTransformations
+    0.0000 ( 21.1%)  Rest
+    0.0002 (100.0%)  Total
+##################################################
+### ParametrizeTFHE pipeline
+// -----// IR Dump Before TFHECircuitSolutionParametrization (tfhe-circuit-solution-parametrization) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk?> {TFHE.OId = 0 : i32}) -> !TFHE.glwe<sk?> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 42 : i32} : (tensor<8xi64>) -> tensor<42xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {TFHE.OId = 1 : i32, key = #TFHE.ksk<sk?, sk?, -1, -1>} : (!TFHE.glwe<sk?>) -> !TFHE.glwe<sk?>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {TFHE.OId = 1 : i32, key = #TFHE.bsk<sk?, sk?, -1, -1, -1, -1>} : (!TFHE.glwe<sk?>, tensor<42xi64>) -> !TFHE.glwe<sk?>
+    %3 = "TFHE.add_glwe_int"(%2, %c144115188075855872_i64) {TFHE.OId = 2 : i32} : (!TFHE.glwe<sk?>, i64) -> !TFHE.glwe<sk?>
+    return %3 : !TFHE.glwe<sk?>
+  }
+}
+
+
+// -----// IR Dump After TFHECircuitSolutionParametrization (tfhe-circuit-solution-parametrization) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<0,1,2048>> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 42 : i32} : (tensor<8xi64>) -> tensor<42xi64>
+    %1 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %2 = "TFHE.keyswitch_glwe"(%arg0) {key = #TFHE.ksk<sk<0,1,2048>, sk<1,1,747>, 3, 4>} : (!TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<1,1,747>>
+    %3 = "TFHE.bootstrap_glwe"(%2, %1) {key = #TFHE.bsk<sk<1,1,747>, sk<0,1,2048>, 512, 4, 1, 23>} : (!TFHE.glwe<sk<1,1,747>>, tensor<512xi64>) -> !TFHE.glwe<sk<0,1,2048>>
+    %4 = "TFHE.add_glwe_int"(%3, %c144115188075855872_i64) : (!TFHE.glwe<sk<0,1,2048>>, i64) -> !TFHE.glwe<sk<0,1,2048>>
+    return %4 : !TFHE.glwe<sk<0,1,2048>>
+  }
+}
+
+
+// -----// IR Dump Before Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<0,1,2048>> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 42 : i32} : (tensor<8xi64>) -> tensor<42xi64>
+    %1 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %2 = "TFHE.keyswitch_glwe"(%arg0) {key = #TFHE.ksk<sk<0,1,2048>, sk<1,1,747>, 3, 4>} : (!TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<1,1,747>>
+    %3 = "TFHE.bootstrap_glwe"(%2, %1) {key = #TFHE.bsk<sk<1,1,747>, sk<0,1,2048>, 512, 4, 1, 23>} : (!TFHE.glwe<sk<1,1,747>>, tensor<512xi64>) -> !TFHE.glwe<sk<0,1,2048>>
+    %4 = "TFHE.add_glwe_int"(%3, %c144115188075855872_i64) : (!TFHE.glwe<sk<0,1,2048>>, i64) -> !TFHE.glwe<sk<0,1,2048>>
+    return %4 : !TFHE.glwe<sk<0,1,2048>>
+  }
+}
+
+
+// -----// IR Dump After Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<0,1,2048>> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {key = #TFHE.ksk<sk<0,1,2048>, sk<1,1,747>, 3, 4>} : (!TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<1,1,747>>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {key = #TFHE.bsk<sk<1,1,747>, sk<0,1,2048>, 512, 4, 1, 23>} : (!TFHE.glwe<sk<1,1,747>>, tensor<512xi64>) -> !TFHE.glwe<sk<0,1,2048>>
+    %3 = "TFHE.add_glwe_int"(%2, %c144115188075855872_i64) : (!TFHE.glwe<sk<0,1,2048>>, i64) -> !TFHE.glwe<sk<0,1,2048>>
+    return %3 : !TFHE.glwe<sk<0,1,2048>>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+TFHECircuitSolutionParametrization
+Canonicalizer
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0048 seconds
+
+  ----Wall Time----  ----Name----
+    0.0005 ( 10.4%)  TFHECircuitSolutionParametrization
+    0.0003 (  5.5%)  Canonicalizer
+    0.0040 ( 84.1%)  Rest
+    0.0048 (100.0%)  Total
+##################################################
+### TFHEKeyNormalization pipeline
+// -----// IR Dump Before TFHEKeyNormalization (tfhe-key-normalization) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<0,1,2048>> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {key = #TFHE.ksk<sk<0,1,2048>, sk<1,1,747>, 3, 4>} : (!TFHE.glwe<sk<0,1,2048>>) -> !TFHE.glwe<sk<1,1,747>>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {key = #TFHE.bsk<sk<1,1,747>, sk<0,1,2048>, 512, 4, 1, 23>} : (!TFHE.glwe<sk<1,1,747>>, tensor<512xi64>) -> !TFHE.glwe<sk<0,1,2048>>
+    %3 = "TFHE.add_glwe_int"(%2, %c144115188075855872_i64) : (!TFHE.glwe<sk<0,1,2048>>, i64) -> !TFHE.glwe<sk<0,1,2048>>
+    return %3 : !TFHE.glwe<sk<0,1,2048>>
+  }
+}
+
+
+// -----// IR Dump After TFHEKeyNormalization (tfhe-key-normalization) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk[0]<1,2048>>) -> !TFHE.glwe<sk[0]<1,2048>> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {key = #TFHE<ksk[0]<sk[0]<1,2048>, sk[1]<1,747>, 3, 4>>} : (!TFHE.glwe<sk[0]<1,2048>>) -> !TFHE.glwe<sk[1]<1,747>>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {key = #TFHE<bsk[0]<sk[1]<1,747>, sk[0]<1,2048>, 512, 4, 1, 23>>} : (!TFHE.glwe<sk[1]<1,747>>, tensor<512xi64>) -> !TFHE.glwe<sk[0]<1,2048>>
+    %3 = "TFHE.add_glwe_int"(%2, %c144115188075855872_i64) : (!TFHE.glwe<sk[0]<1,2048>>, i64) -> !TFHE.glwe<sk[0]<1,2048>>
+    return %3 : !TFHE.glwe<sk[0]<1,2048>>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+TFHEKeyNormalization
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0018 seconds
+
+  ----Wall Time----  ----Name----
+    0.0003 ( 19.1%)  TFHEKeyNormalization
+    0.0015 ( 80.9%)  Rest
+    0.0018 (100.0%)  Total
+##################################################
+### TFHEStatistics pipeline
+// -----// IR Dump Before mlir::concretelang::TFHE::ExtractTFHEStatisticsPass () ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk[0]<1,2048>>) -> !TFHE.glwe<sk[0]<1,2048>> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {key = #TFHE<ksk[0]<sk[0]<1,2048>, sk[1]<1,747>, 3, 4>>} : (!TFHE.glwe<sk[0]<1,2048>>) -> !TFHE.glwe<sk[1]<1,747>>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {key = #TFHE<bsk[0]<sk[1]<1,747>, sk[0]<1,2048>, 512, 4, 1, 23>>} : (!TFHE.glwe<sk[1]<1,747>>, tensor<512xi64>) -> !TFHE.glwe<sk[0]<1,2048>>
+    %3 = "TFHE.add_glwe_int"(%2, %c144115188075855872_i64) : (!TFHE.glwe<sk[0]<1,2048>>, i64) -> !TFHE.glwe<sk[0]<1,2048>>
+    return %3 : !TFHE.glwe<sk[0]<1,2048>>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+mlir::concretelang::TFHE::ExtractTFHEStatisticsPass
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0018 seconds
+
+  ----Wall Time----  ----Name----
+    0.0001 (  8.0%)  mlir::concretelang::TFHE::ExtractTFHEStatisticsPass
+    0.0017 ( 92.0%)  Rest
+    0.0018 (100.0%)  Total
+##################################################
+### TFHEToConcrete pipeline
+// -----// IR Dump Before TFHEToConcrete (tfhe-to-concrete) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: !TFHE.glwe<sk[0]<1,2048>>) -> !TFHE.glwe<sk[0]<1,2048>> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "TFHE.encode_expand_lut_for_bootstrap"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "TFHE.keyswitch_glwe"(%arg0) {key = #TFHE<ksk[0]<sk[0]<1,2048>, sk[1]<1,747>, 3, 4>>} : (!TFHE.glwe<sk[0]<1,2048>>) -> !TFHE.glwe<sk[1]<1,747>>
+    %2 = "TFHE.bootstrap_glwe"(%1, %0) {key = #TFHE<bsk[0]<sk[1]<1,747>, sk[0]<1,2048>, 512, 4, 1, 23>>} : (!TFHE.glwe<sk[1]<1,747>>, tensor<512xi64>) -> !TFHE.glwe<sk[0]<1,2048>>
+    %3 = "TFHE.add_glwe_int"(%2, %c144115188075855872_i64) : (!TFHE.glwe<sk[0]<1,2048>>, i64) -> !TFHE.glwe<sk[0]<1,2048>>
+    return %3 : !TFHE.glwe<sk[0]<1,2048>>
+  }
+}
+
+
+// -----// IR Dump After TFHEToConcrete (tfhe-to-concrete) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: tensor<2049xi64>) -> tensor<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "Concrete.encode_expand_lut_for_bootstrap_tensor"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "Concrete.keyswitch_lwe_tensor"(%arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (tensor<2049xi64>) -> tensor<748xi64>
+    %2 = "Concrete.bootstrap_lwe_tensor"(%1, %0) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (tensor<748xi64>, tensor<512xi64>) -> tensor<2049xi64>
+    %3 = "Concrete.add_plaintext_lwe_tensor"(%2, %c144115188075855872_i64) : (tensor<2049xi64>, i64) -> tensor<2049xi64>
+    return %3 : tensor<2049xi64>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+TFHEToConcrete
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0027 seconds
+
+  ----Wall Time----  ----Name----
+    0.0005 ( 17.5%)  TFHEToConcrete
+    0.0023 ( 82.5%)  Rest
+    0.0027 (100.0%)  Total
+##################################################
+### Adding Runtime Context pipeline
+// -----// IR Dump Before AddRuntimeContext (add-runtime-context) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: tensor<2049xi64>) -> tensor<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "Concrete.encode_expand_lut_for_bootstrap_tensor"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "Concrete.keyswitch_lwe_tensor"(%arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (tensor<2049xi64>) -> tensor<748xi64>
+    %2 = "Concrete.bootstrap_lwe_tensor"(%1, %0) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (tensor<748xi64>, tensor<512xi64>) -> tensor<2049xi64>
+    %3 = "Concrete.add_plaintext_lwe_tensor"(%2, %c144115188075855872_i64) : (tensor<2049xi64>, i64) -> tensor<2049xi64>
+    return %3 : tensor<2049xi64>
+  }
+}
+
+
+// -----// IR Dump After AddRuntimeContext (add-runtime-context) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: tensor<2049xi64>, %arg1: !Concrete.context) -> tensor<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "Concrete.encode_expand_lut_for_bootstrap_tensor"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "Concrete.keyswitch_lwe_tensor"(%arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (tensor<2049xi64>) -> tensor<748xi64>
+    %2 = "Concrete.bootstrap_lwe_tensor"(%1, %0) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (tensor<748xi64>, tensor<512xi64>) -> tensor<2049xi64>
+    %3 = "Concrete.add_plaintext_lwe_tensor"(%2, %c144115188075855872_i64) : (tensor<2049xi64>, i64) -> tensor<2049xi64>
+    return %3 : tensor<2049xi64>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+AddRuntimeContext
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0021 seconds
+
+  ----Wall Time----  ----Name----
+    0.0002 (  8.5%)  AddRuntimeContext
+    0.0019 ( 91.5%)  Rest
+    0.0021 (100.0%)  Total
+##################################################
+### SDFGToStd pipeline
+// -----// IR Dump Before SDFGToStreamEmulator (sdfg-to-stream-emulator) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: tensor<2049xi64>, %arg1: !Concrete.context) -> tensor<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "Concrete.encode_expand_lut_for_bootstrap_tensor"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "Concrete.keyswitch_lwe_tensor"(%arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (tensor<2049xi64>) -> tensor<748xi64>
+    %2 = "Concrete.bootstrap_lwe_tensor"(%1, %0) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (tensor<748xi64>, tensor<512xi64>) -> tensor<2049xi64>
+    %3 = "Concrete.add_plaintext_lwe_tensor"(%2, %c144115188075855872_i64) : (tensor<2049xi64>, i64) -> tensor<2049xi64>
+    return %3 : tensor<2049xi64>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+SDFGToStreamEmulator
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0016 seconds
+
+  ----Wall Time----  ----Name----
+    0.0001 (  7.5%)  SDFGToStreamEmulator
+    0.0015 ( 92.5%)  Rest
+    0.0016 (100.0%)  Total
+##################################################
+### Lowering to Std pipeline
+// -----// IR Dump Before EmptyTensorToAllocTensor (empty-tensor-to-alloc-tensor) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: tensor<2049xi64>, %arg1: !Concrete.context) -> tensor<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "Concrete.encode_expand_lut_for_bootstrap_tensor"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "Concrete.keyswitch_lwe_tensor"(%arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (tensor<2049xi64>) -> tensor<748xi64>
+    %2 = "Concrete.bootstrap_lwe_tensor"(%1, %0) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (tensor<748xi64>, tensor<512xi64>) -> tensor<2049xi64>
+    %3 = "Concrete.add_plaintext_lwe_tensor"(%2, %c144115188075855872_i64) : (tensor<2049xi64>, i64) -> tensor<2049xi64>
+    return %3 : tensor<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before SCFForallToSCFFor (scf-forall-to-scf-for) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: tensor<2049xi64>, %arg1: !Concrete.context) -> tensor<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "Concrete.encode_expand_lut_for_bootstrap_tensor"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "Concrete.keyswitch_lwe_tensor"(%arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (tensor<2049xi64>) -> tensor<748xi64>
+    %2 = "Concrete.bootstrap_lwe_tensor"(%1, %0) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (tensor<748xi64>, tensor<512xi64>) -> tensor<2049xi64>
+    %3 = "Concrete.add_plaintext_lwe_tensor"(%2, %c144115188075855872_i64) : (tensor<2049xi64>, i64) -> tensor<2049xi64>
+    return %3 : tensor<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before OneShotBufferize (one-shot-bufferize) ('builtin.module' operation) //----- //
+module {
+  func.func @toy(%arg0: tensor<2049xi64>, %arg1: !Concrete.context) -> tensor<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "Concrete.encode_expand_lut_for_bootstrap_tensor"(%cst) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (tensor<8xi64>) -> tensor<512xi64>
+    %1 = "Concrete.keyswitch_lwe_tensor"(%arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (tensor<2049xi64>) -> tensor<748xi64>
+    %2 = "Concrete.bootstrap_lwe_tensor"(%1, %0) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (tensor<748xi64>, tensor<512xi64>) -> tensor<2049xi64>
+    %3 = "Concrete.add_plaintext_lwe_tensor"(%2, %c144115188075855872_i64) : (tensor<2049xi64>, i64) -> tensor<2049xi64>
+    return %3 : tensor<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    %cast = memref.cast %alloc_2 : memref<2049xi64> to memref<2049xi64, strided<[?], offset: ?>>
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump After Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before CSE (cse) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before LoopInvariantCodeMotion (loop-invariant-code-motion) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump After OneShotBufferize (one-shot-bufferize) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before BufferizeDataflowTaskOps (BufferizeDataflowTaskOps) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before CollapseParallelLoops (collapse-parallel-loops) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before ForLoopToParallel (for-loop-to-parallel) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before ConvertSCFToOpenMPPass (convert-scf-to-openmp) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before ConvertAffineToStandard (lower-affine) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before FinalizeTaskCreation (FinalizeTaskCreation) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before StartStop (dfr-add-start-stop) ('builtin.module' operation) //----- //
+module {
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump After StartStop (dfr-add-start-stop) ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump After Canonicalizer (canonicalize) ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before ConvertBufferizationToMemRef (convert-bufferization-to-memref) ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before FixupBufferDeallocation (FixupBufferDeallocation) ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before SDFGBufferOwnership (SDFGBufferOwnership) ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+EmptyTensorToAllocTensor
+SCFForallToSCFFor
+OneShotBufferize
+  (S) 4 num-buffer-alloc        - Number of buffer allocations
+  (S) 0 num-buffer-dealloc      - Number of buffer deallocations
+  (S) 6 num-tensor-in-place     - Number of in-place tensor OpOperands
+  (S) 0 num-tensor-out-of-place - Number of out-of-place tensor OpOperands
+'func.func' Pipeline
+  LinalgLowerToLoops
+BufferizeDataflowTaskOps
+CollapseParallelLoops
+ForLoopToParallel
+ConvertSCFToOpenMPPass
+ConvertAffineToStandard
+FinalizeTaskCreation
+'func.func' Pipeline
+  BufferDeallocation
+StartStop
+Canonicalizer
+ConvertBufferizationToMemRef
+FixupBufferDeallocation
+SDFGBufferOwnership
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0335 seconds
+
+  ----Wall Time----  ----Name----
+    0.0001 (  0.4%)  EmptyTensorToAllocTensor
+    0.0001 (  0.3%)  SCFForallToSCFFor
+    0.0077 ( 22.9%)  OneShotBufferize
+    0.0067 ( 20.1%)  'builtin.module' Pipeline
+    0.0004 (  1.2%)    Canonicalizer
+    0.0001 (  0.2%)    CSE
+    0.0000 (  0.0%)      (A) DominanceInfo
+    0.0001 (  0.4%)    LoopInvariantCodeMotion
+    0.0002 (  0.6%)  'func.func' Pipeline
+    0.0002 (  0.5%)    LinalgLowerToLoops
+    0.0002 (  0.6%)  BufferizeDataflowTaskOps
+    0.0001 (  0.3%)  CollapseParallelLoops
+    0.0001 (  0.4%)  ForLoopToParallel
+    0.0001 (  0.4%)  ConvertSCFToOpenMPPass
+    0.0002 (  0.5%)  ConvertAffineToStandard
+    0.0001 (  0.2%)  FinalizeTaskCreation
+    0.0001 (  0.4%)  'func.func' Pipeline
+    0.0001 (  0.3%)    BufferDeallocation
+    0.0002 (  0.6%)  StartStop
+    0.0003 (  1.0%)  Canonicalizer
+    0.0001 (  0.4%)  ConvertBufferizationToMemRef
+    0.0001 (  0.3%)  FixupBufferDeallocation
+    0.0001 (  0.2%)  SDFGBufferOwnership
+    0.0168 ( 50.3%)  Rest
+    0.0335 (100.0%)  Total
+##################################################
+### Computing Memory Usage pipeline
+// -----// IR Dump Before mlir::concretelang::Concrete::MemoryUsagePass () ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+mlir::concretelang::Concrete::MemoryUsagePass
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0017 seconds
+
+  ----Wall Time----  ----Name----
+    0.0002 ( 11.6%)  mlir::concretelang::Concrete::MemoryUsagePass
+    0.0015 ( 88.4%)  Rest
+    0.0017 (100.0%)  Total
+##################################################
+### Lowering to CAPI pipeline
+// -----// IR Dump Before ConcreteToCAPI (concrete-to-capi) ('builtin.module' operation) //----- //
+module {
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    "Concrete.encode_expand_lut_for_bootstrap_buffer"(%alloc, %0) {isSigned = false, outputBits = 6 : i32, polySize = 512 : i32} : (memref<512xi64>, memref<8xi64>) -> ()
+    %alloc_0 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    "Concrete.keyswitch_lwe_buffer"(%alloc_0, %arg0) {baseLog = 4 : i32, kskIndex = 0 : i32, level = 3 : i32, lwe_dim_in = 2048 : i32, lwe_dim_out = 747 : i32} : (memref<748xi64>, memref<2049xi64, strided<[?], offset: ?>>) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.bootstrap_lwe_buffer"(%alloc_1, %alloc_0, %alloc) {baseLog = 23 : i32, bskIndex = 0 : i32, glweDimension = 4 : i32, inputLweDim = 747 : i32, level = 1 : i32, polySize = 512 : i32} : (memref<2049xi64>, memref<748xi64>, memref<512xi64>) -> ()
+    memref.dealloc %alloc_0 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_2 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    "Concrete.add_plaintext_lwe_buffer"(%alloc_2, %alloc_1, %c144115188075855872_i64) : (memref<2049xi64>, memref<2049xi64>, i64) -> ()
+    memref.dealloc %alloc_1 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_2 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump After ConcreteToCAPI (concrete-to-capi) ('builtin.module' operation) //----- //
+#map = affine_map<(d0)[s0, s1] -> (d0 * s1 + s0)>
+module {
+  func.func private @memref_add_plaintext_lwe_ciphertext_u64(memref<?xi64, #map>, memref<?xi64, #map>, i64)
+  func.func private @memref_bootstrap_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_keyswitch_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_encode_expand_lut_for_bootstrap(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1)
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    %cast = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %cast_0 = memref.cast %0 : memref<8xi64> to memref<?xi64, #map>
+    %c512_i32 = arith.constant 512 : i32
+    %c6_i32 = arith.constant 6 : i32
+    %false = arith.constant false
+    call @memref_encode_expand_lut_for_bootstrap(%cast, %cast_0, %c512_i32, %c6_i32, %false) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    %cast_2 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_3 = memref.cast %arg0 : memref<2049xi64, strided<[?], offset: ?>> to memref<?xi64, #map>
+    %c3_i32 = arith.constant 3 : i32
+    %c4_i32 = arith.constant 4 : i32
+    %c2048_i32 = arith.constant 2048 : i32
+    %c747_i32 = arith.constant 747 : i32
+    %c0_i32 = arith.constant 0 : i32
+    call @memref_keyswitch_lwe_u64(%cast_2, %cast_3, %c3_i32, %c4_i32, %c2048_i32, %c747_i32, %c0_i32, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    %alloc_4 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_5 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_6 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_7 = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %c747_i32_8 = arith.constant 747 : i32
+    %c512_i32_9 = arith.constant 512 : i32
+    %c1_i32 = arith.constant 1 : i32
+    %c23_i32 = arith.constant 23 : i32
+    %c4_i32_10 = arith.constant 4 : i32
+    %c0_i32_11 = arith.constant 0 : i32
+    call @memref_bootstrap_lwe_u64(%cast_5, %cast_6, %cast_7, %c747_i32_8, %c512_i32_9, %c1_i32, %c23_i32, %c4_i32_10, %c0_i32_11, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    memref.dealloc %alloc_1 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_12 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_13 = memref.cast %alloc_12 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_14 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    call @memref_add_plaintext_lwe_ciphertext_u64(%cast_13, %cast_14, %c144115188075855872_i64) : (memref<?xi64, #map>, memref<?xi64, #map>, i64) -> ()
+    memref.dealloc %alloc_4 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_12 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before TracingToCAPI (tracing-to-capi) ('builtin.module' operation) //----- //
+#map = affine_map<(d0)[s0, s1] -> (d0 * s1 + s0)>
+module {
+  func.func private @memref_add_plaintext_lwe_ciphertext_u64(memref<?xi64, #map>, memref<?xi64, #map>, i64)
+  func.func private @memref_bootstrap_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_keyswitch_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_encode_expand_lut_for_bootstrap(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1)
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    %cast = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %cast_0 = memref.cast %0 : memref<8xi64> to memref<?xi64, #map>
+    %c512_i32 = arith.constant 512 : i32
+    %c6_i32 = arith.constant 6 : i32
+    %false = arith.constant false
+    call @memref_encode_expand_lut_for_bootstrap(%cast, %cast_0, %c512_i32, %c6_i32, %false) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    %cast_2 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_3 = memref.cast %arg0 : memref<2049xi64, strided<[?], offset: ?>> to memref<?xi64, #map>
+    %c3_i32 = arith.constant 3 : i32
+    %c4_i32 = arith.constant 4 : i32
+    %c2048_i32 = arith.constant 2048 : i32
+    %c747_i32 = arith.constant 747 : i32
+    %c0_i32 = arith.constant 0 : i32
+    call @memref_keyswitch_lwe_u64(%cast_2, %cast_3, %c3_i32, %c4_i32, %c2048_i32, %c747_i32, %c0_i32, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    %alloc_4 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_5 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_6 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_7 = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %c747_i32_8 = arith.constant 747 : i32
+    %c512_i32_9 = arith.constant 512 : i32
+    %c1_i32 = arith.constant 1 : i32
+    %c23_i32 = arith.constant 23 : i32
+    %c4_i32_10 = arith.constant 4 : i32
+    %c0_i32_11 = arith.constant 0 : i32
+    call @memref_bootstrap_lwe_u64(%cast_5, %cast_6, %cast_7, %c747_i32_8, %c512_i32_9, %c1_i32, %c23_i32, %c4_i32_10, %c0_i32_11, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    memref.dealloc %alloc_1 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_12 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_13 = memref.cast %alloc_12 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_14 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    call @memref_add_plaintext_lwe_ciphertext_u64(%cast_13, %cast_14, %c144115188075855872_i64) : (memref<?xi64, #map>, memref<?xi64, #map>, i64) -> ()
+    memref.dealloc %alloc_4 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_12 : memref<2049xi64>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+ConcreteToCAPI
+TracingToCAPI
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0074 seconds
+
+  ----Wall Time----  ----Name----
+    0.0005 (  7.0%)  ConcreteToCAPI
+    0.0003 (  3.5%)  TracingToCAPI
+    0.0067 ( 89.4%)  Rest
+    0.0074 (100.0%)  Total
+##################################################
+### StdToLLVM pipeline
+// -----// IR Dump Before ArithExpandOps (arith-expand) ('builtin.module' operation) //----- //
+#map = affine_map<(d0)[s0, s1] -> (d0 * s1 + s0)>
+module {
+  func.func private @memref_add_plaintext_lwe_ciphertext_u64(memref<?xi64, #map>, memref<?xi64, #map>, i64)
+  func.func private @memref_bootstrap_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_keyswitch_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_encode_expand_lut_for_bootstrap(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1)
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    %cast = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %cast_0 = memref.cast %0 : memref<8xi64> to memref<?xi64, #map>
+    %c512_i32 = arith.constant 512 : i32
+    %c6_i32 = arith.constant 6 : i32
+    %false = arith.constant false
+    call @memref_encode_expand_lut_for_bootstrap(%cast, %cast_0, %c512_i32, %c6_i32, %false) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    %cast_2 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_3 = memref.cast %arg0 : memref<2049xi64, strided<[?], offset: ?>> to memref<?xi64, #map>
+    %c3_i32 = arith.constant 3 : i32
+    %c4_i32 = arith.constant 4 : i32
+    %c2048_i32 = arith.constant 2048 : i32
+    %c747_i32 = arith.constant 747 : i32
+    %c0_i32 = arith.constant 0 : i32
+    call @memref_keyswitch_lwe_u64(%cast_2, %cast_3, %c3_i32, %c4_i32, %c2048_i32, %c747_i32, %c0_i32, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    %alloc_4 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_5 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_6 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_7 = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %c747_i32_8 = arith.constant 747 : i32
+    %c512_i32_9 = arith.constant 512 : i32
+    %c1_i32 = arith.constant 1 : i32
+    %c23_i32 = arith.constant 23 : i32
+    %c4_i32_10 = arith.constant 4 : i32
+    %c0_i32_11 = arith.constant 0 : i32
+    call @memref_bootstrap_lwe_u64(%cast_5, %cast_6, %cast_7, %c747_i32_8, %c512_i32_9, %c1_i32, %c23_i32, %c4_i32_10, %c0_i32_11, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    memref.dealloc %alloc_1 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_12 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_13 = memref.cast %alloc_12 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_14 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    call @memref_add_plaintext_lwe_ciphertext_u64(%cast_13, %cast_14, %c144115188075855872_i64) : (memref<?xi64, #map>, memref<?xi64, #map>, i64) -> ()
+    memref.dealloc %alloc_4 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_12 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump Before MLIRLowerableDialectsToLLVM (mlir-lowerable-dialects-to-llvm) ('builtin.module' operation) //----- //
+#map = affine_map<(d0)[s0, s1] -> (d0 * s1 + s0)>
+module {
+  func.func private @memref_add_plaintext_lwe_ciphertext_u64(memref<?xi64, #map>, memref<?xi64, #map>, i64)
+  func.func private @memref_bootstrap_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_keyswitch_lwe_u64(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context)
+  func.func private @memref_encode_expand_lut_for_bootstrap(memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1)
+  func.func private @_dfr_stop(i64)
+  func.func private @_dfr_start(i64, i1, !Concrete.context)
+  memref.global "private" constant @__constant_8xi64 : memref<8xi64> = dense<[0, 1, 4, 9, 16, 25, 36, 49]> {alignment = 64 : i64}
+  func.func @toy(%arg0: memref<2049xi64, strided<[?], offset: ?>>, %arg1: !Concrete.context) -> memref<2049xi64> {
+    %c144115188075855872_i64 = arith.constant 144115188075855872 : i64
+    %c1_i64 = arith.constant 1 : i64
+    %true = arith.constant true
+    call @_dfr_start(%c1_i64, %true, %arg1) : (i64, i1, !Concrete.context) -> ()
+    %0 = memref.get_global @__constant_8xi64 : memref<8xi64>
+    %alloc = memref.alloc() {alignment = 64 : i64} : memref<512xi64>
+    %cast = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %cast_0 = memref.cast %0 : memref<8xi64> to memref<?xi64, #map>
+    %c512_i32 = arith.constant 512 : i32
+    %c6_i32 = arith.constant 6 : i32
+    %false = arith.constant false
+    call @memref_encode_expand_lut_for_bootstrap(%cast, %cast_0, %c512_i32, %c6_i32, %false) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i1) -> ()
+    %alloc_1 = memref.alloc() {alignment = 64 : i64} : memref<748xi64>
+    %cast_2 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_3 = memref.cast %arg0 : memref<2049xi64, strided<[?], offset: ?>> to memref<?xi64, #map>
+    %c3_i32 = arith.constant 3 : i32
+    %c4_i32 = arith.constant 4 : i32
+    %c2048_i32 = arith.constant 2048 : i32
+    %c747_i32 = arith.constant 747 : i32
+    %c0_i32 = arith.constant 0 : i32
+    call @memref_keyswitch_lwe_u64(%cast_2, %cast_3, %c3_i32, %c4_i32, %c2048_i32, %c747_i32, %c0_i32, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    %alloc_4 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_5 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_6 = memref.cast %alloc_1 : memref<748xi64> to memref<?xi64, #map>
+    %cast_7 = memref.cast %alloc : memref<512xi64> to memref<?xi64, #map>
+    %c747_i32_8 = arith.constant 747 : i32
+    %c512_i32_9 = arith.constant 512 : i32
+    %c1_i32 = arith.constant 1 : i32
+    %c23_i32 = arith.constant 23 : i32
+    %c4_i32_10 = arith.constant 4 : i32
+    %c0_i32_11 = arith.constant 0 : i32
+    call @memref_bootstrap_lwe_u64(%cast_5, %cast_6, %cast_7, %c747_i32_8, %c512_i32_9, %c1_i32, %c23_i32, %c4_i32_10, %c0_i32_11, %arg1) : (memref<?xi64, #map>, memref<?xi64, #map>, memref<?xi64, #map>, i32, i32, i32, i32, i32, i32, !Concrete.context) -> ()
+    memref.dealloc %alloc_1 : memref<748xi64>
+    memref.dealloc %alloc : memref<512xi64>
+    %alloc_12 = memref.alloc() {alignment = 64 : i64} : memref<2049xi64>
+    %cast_13 = memref.cast %alloc_12 : memref<2049xi64> to memref<?xi64, #map>
+    %cast_14 = memref.cast %alloc_4 : memref<2049xi64> to memref<?xi64, #map>
+    call @memref_add_plaintext_lwe_ciphertext_u64(%cast_13, %cast_14, %c144115188075855872_i64) : (memref<?xi64, #map>, memref<?xi64, #map>, i64) -> ()
+    memref.dealloc %alloc_4 : memref<2049xi64>
+    call @_dfr_stop(%c1_i64) : (i64) -> ()
+    return %alloc_12 : memref<2049xi64>
+  }
+}
+
+
+// -----// IR Dump After MLIRLowerableDialectsToLLVM (mlir-lowerable-dialects-to-llvm) ('builtin.module' operation) //----- //
+module {
+  llvm.func @free(!llvm.ptr<i8>)
+  llvm.func @concrete_checked_malloc(i64) -> !llvm.ptr<i8>
+  llvm.func @memref_add_plaintext_lwe_ciphertext_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i64) attributes {sym_visibility = "private"}
+  llvm.func @memref_bootstrap_lwe_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, i32, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.func @memref_keyswitch_lwe_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.func @memref_encode_expand_lut_for_bootstrap(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i1) attributes {sym_visibility = "private"}
+  llvm.func @_dfr_stop(i64) attributes {sym_visibility = "private"}
+  llvm.func @_dfr_start(i64, i1, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.mlir.global private constant @__constant_8xi64(dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>) {addr_space = 0 : i32, alignment = 64 : i64} : !llvm.array<8 x i64>
+  llvm.func @toy(%arg0: !llvm.ptr<i64>, %arg1: !llvm.ptr<i64>, %arg2: i64, %arg3: i64, %arg4: i64, %arg5: !llvm.ptr<i64>) -> !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> {
+    %0 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %1 = llvm.insertvalue %arg0, %0[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %2 = llvm.insertvalue %arg1, %1[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %3 = llvm.insertvalue %arg2, %2[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %4 = llvm.insertvalue %arg3, %3[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %5 = llvm.insertvalue %arg4, %4[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %6 = llvm.mlir.constant(144115188075855872 : i64) : i64
+    %7 = llvm.mlir.constant(1 : i64) : i64
+    %8 = llvm.mlir.constant(true) : i1
+    llvm.call @_dfr_start(%7, %8, %arg5) : (i64, i1, !llvm.ptr<i64>) -> ()
+    %9 = llvm.mlir.constant(8 : index) : i64
+    %10 = llvm.mlir.constant(1 : index) : i64
+    %11 = llvm.mlir.null : !llvm.ptr<i64>
+    %12 = llvm.getelementptr %11[%9] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %13 = llvm.ptrtoint %12 : !llvm.ptr<i64> to i64
+    %14 = llvm.mlir.addressof @__constant_8xi64 : !llvm.ptr<array<8 x i64>>
+    %15 = llvm.getelementptr %14[0, 0] : (!llvm.ptr<array<8 x i64>>) -> !llvm.ptr<i64>
+    %16 = llvm.mlir.constant(3735928559 : index) : i64
+    %17 = llvm.inttoptr %16 : i64 to !llvm.ptr<i64>
+    %18 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %19 = llvm.insertvalue %17, %18[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %20 = llvm.insertvalue %15, %19[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %21 = llvm.mlir.constant(0 : index) : i64
+    %22 = llvm.insertvalue %21, %20[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %23 = llvm.insertvalue %9, %22[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %24 = llvm.insertvalue %10, %23[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %25 = llvm.mlir.constant(512 : index) : i64
+    %26 = llvm.mlir.constant(1 : index) : i64
+    %27 = llvm.mlir.null : !llvm.ptr<i64>
+    %28 = llvm.getelementptr %27[%25] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %29 = llvm.ptrtoint %28 : !llvm.ptr<i64> to i64
+    %30 = llvm.mlir.constant(64 : index) : i64
+    %31 = llvm.add %29, %30  : i64
+    %32 = llvm.call @concrete_checked_malloc(%31) : (i64) -> !llvm.ptr<i8>
+    %33 = llvm.bitcast %32 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %34 = llvm.ptrtoint %33 : !llvm.ptr<i64> to i64
+    %35 = llvm.mlir.constant(1 : index) : i64
+    %36 = llvm.sub %30, %35  : i64
+    %37 = llvm.add %34, %36  : i64
+    %38 = llvm.urem %37, %30  : i64
+    %39 = llvm.sub %37, %38  : i64
+    %40 = llvm.inttoptr %39 : i64 to !llvm.ptr<i64>
+    %41 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %42 = llvm.insertvalue %33, %41[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %43 = llvm.insertvalue %40, %42[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %44 = llvm.mlir.constant(0 : index) : i64
+    %45 = llvm.insertvalue %44, %43[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %46 = llvm.insertvalue %25, %45[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %47 = llvm.insertvalue %26, %46[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %48 = llvm.mlir.constant(512 : i32) : i32
+    %49 = llvm.mlir.constant(6 : i32) : i32
+    %50 = llvm.mlir.constant(false) : i1
+    %51 = llvm.extractvalue %47[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %52 = llvm.extractvalue %47[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %53 = llvm.extractvalue %47[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %54 = llvm.extractvalue %47[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %55 = llvm.extractvalue %47[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %56 = llvm.extractvalue %24[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %57 = llvm.extractvalue %24[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %58 = llvm.extractvalue %24[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %59 = llvm.extractvalue %24[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %60 = llvm.extractvalue %24[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_encode_expand_lut_for_bootstrap(%51, %52, %53, %54, %55, %56, %57, %58, %59, %60, %48, %49, %50) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i1) -> ()
+    %61 = llvm.mlir.constant(748 : index) : i64
+    %62 = llvm.mlir.constant(1 : index) : i64
+    %63 = llvm.mlir.null : !llvm.ptr<i64>
+    %64 = llvm.getelementptr %63[%61] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %65 = llvm.ptrtoint %64 : !llvm.ptr<i64> to i64
+    %66 = llvm.mlir.constant(64 : index) : i64
+    %67 = llvm.add %65, %66  : i64
+    %68 = llvm.call @concrete_checked_malloc(%67) : (i64) -> !llvm.ptr<i8>
+    %69 = llvm.bitcast %68 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %70 = llvm.ptrtoint %69 : !llvm.ptr<i64> to i64
+    %71 = llvm.mlir.constant(1 : index) : i64
+    %72 = llvm.sub %66, %71  : i64
+    %73 = llvm.add %70, %72  : i64
+    %74 = llvm.urem %73, %66  : i64
+    %75 = llvm.sub %73, %74  : i64
+    %76 = llvm.inttoptr %75 : i64 to !llvm.ptr<i64>
+    %77 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %78 = llvm.insertvalue %69, %77[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %79 = llvm.insertvalue %76, %78[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %80 = llvm.mlir.constant(0 : index) : i64
+    %81 = llvm.insertvalue %80, %79[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %82 = llvm.insertvalue %61, %81[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %83 = llvm.insertvalue %62, %82[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %84 = llvm.mlir.constant(3 : i32) : i32
+    %85 = llvm.mlir.constant(4 : i32) : i32
+    %86 = llvm.mlir.constant(2048 : i32) : i32
+    %87 = llvm.mlir.constant(747 : i32) : i32
+    %88 = llvm.mlir.constant(0 : i32) : i32
+    %89 = llvm.extractvalue %83[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %90 = llvm.extractvalue %83[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %91 = llvm.extractvalue %83[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %92 = llvm.extractvalue %83[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %93 = llvm.extractvalue %83[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %94 = llvm.extractvalue %5[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %95 = llvm.extractvalue %5[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %96 = llvm.extractvalue %5[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %97 = llvm.extractvalue %5[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %98 = llvm.extractvalue %5[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_keyswitch_lwe_u64(%89, %90, %91, %92, %93, %94, %95, %96, %97, %98, %84, %85, %86, %87, %88, %arg5) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, !llvm.ptr<i64>) -> ()
+    %99 = llvm.mlir.constant(2049 : index) : i64
+    %100 = llvm.mlir.constant(1 : index) : i64
+    %101 = llvm.mlir.null : !llvm.ptr<i64>
+    %102 = llvm.getelementptr %101[%99] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %103 = llvm.ptrtoint %102 : !llvm.ptr<i64> to i64
+    %104 = llvm.mlir.constant(64 : index) : i64
+    %105 = llvm.add %103, %104  : i64
+    %106 = llvm.call @concrete_checked_malloc(%105) : (i64) -> !llvm.ptr<i8>
+    %107 = llvm.bitcast %106 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %108 = llvm.ptrtoint %107 : !llvm.ptr<i64> to i64
+    %109 = llvm.mlir.constant(1 : index) : i64
+    %110 = llvm.sub %104, %109  : i64
+    %111 = llvm.add %108, %110  : i64
+    %112 = llvm.urem %111, %104  : i64
+    %113 = llvm.sub %111, %112  : i64
+    %114 = llvm.inttoptr %113 : i64 to !llvm.ptr<i64>
+    %115 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %116 = llvm.insertvalue %107, %115[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %117 = llvm.insertvalue %114, %116[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %118 = llvm.mlir.constant(0 : index) : i64
+    %119 = llvm.insertvalue %118, %117[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %120 = llvm.insertvalue %99, %119[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %121 = llvm.insertvalue %100, %120[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %122 = llvm.mlir.constant(747 : i32) : i32
+    %123 = llvm.mlir.constant(512 : i32) : i32
+    %124 = llvm.mlir.constant(1 : i32) : i32
+    %125 = llvm.mlir.constant(23 : i32) : i32
+    %126 = llvm.mlir.constant(4 : i32) : i32
+    %127 = llvm.mlir.constant(0 : i32) : i32
+    %128 = llvm.extractvalue %121[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %129 = llvm.extractvalue %121[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %130 = llvm.extractvalue %121[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %131 = llvm.extractvalue %121[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %132 = llvm.extractvalue %121[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %133 = llvm.extractvalue %83[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %134 = llvm.extractvalue %83[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %135 = llvm.extractvalue %83[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %136 = llvm.extractvalue %83[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %137 = llvm.extractvalue %83[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %138 = llvm.extractvalue %47[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %139 = llvm.extractvalue %47[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %140 = llvm.extractvalue %47[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %141 = llvm.extractvalue %47[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %142 = llvm.extractvalue %47[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_bootstrap_lwe_u64(%128, %129, %130, %131, %132, %133, %134, %135, %136, %137, %138, %139, %140, %141, %142, %122, %123, %124, %125, %126, %127, %arg5) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, i32, !llvm.ptr<i64>) -> ()
+    %143 = llvm.extractvalue %83[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %144 = llvm.bitcast %143 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%144) : (!llvm.ptr<i8>) -> ()
+    %145 = llvm.extractvalue %47[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %146 = llvm.bitcast %145 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%146) : (!llvm.ptr<i8>) -> ()
+    %147 = llvm.mlir.constant(2049 : index) : i64
+    %148 = llvm.mlir.constant(1 : index) : i64
+    %149 = llvm.mlir.null : !llvm.ptr<i64>
+    %150 = llvm.getelementptr %149[%147] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %151 = llvm.ptrtoint %150 : !llvm.ptr<i64> to i64
+    %152 = llvm.mlir.constant(64 : index) : i64
+    %153 = llvm.add %151, %152  : i64
+    %154 = llvm.call @concrete_checked_malloc(%153) : (i64) -> !llvm.ptr<i8>
+    %155 = llvm.bitcast %154 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %156 = llvm.ptrtoint %155 : !llvm.ptr<i64> to i64
+    %157 = llvm.mlir.constant(1 : index) : i64
+    %158 = llvm.sub %152, %157  : i64
+    %159 = llvm.add %156, %158  : i64
+    %160 = llvm.urem %159, %152  : i64
+    %161 = llvm.sub %159, %160  : i64
+    %162 = llvm.inttoptr %161 : i64 to !llvm.ptr<i64>
+    %163 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %164 = llvm.insertvalue %155, %163[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %165 = llvm.insertvalue %162, %164[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %166 = llvm.mlir.constant(0 : index) : i64
+    %167 = llvm.insertvalue %166, %165[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %168 = llvm.insertvalue %147, %167[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %169 = llvm.insertvalue %148, %168[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %170 = llvm.extractvalue %169[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %171 = llvm.extractvalue %169[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %172 = llvm.extractvalue %169[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %173 = llvm.extractvalue %169[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %174 = llvm.extractvalue %169[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %175 = llvm.extractvalue %121[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %176 = llvm.extractvalue %121[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %177 = llvm.extractvalue %121[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %178 = llvm.extractvalue %121[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %179 = llvm.extractvalue %121[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_add_plaintext_lwe_ciphertext_u64(%170, %171, %172, %173, %174, %175, %176, %177, %178, %179, %6) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i64) -> ()
+    %180 = llvm.extractvalue %121[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %181 = llvm.bitcast %180 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%181) : (!llvm.ptr<i8>) -> ()
+    llvm.call @_dfr_stop(%7) : (i64) -> ()
+    llvm.return %169 : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+  }
+}
+
+
+// -----// IR Dump Before ReconcileUnrealizedCasts (reconcile-unrealized-casts) ('builtin.module' operation) //----- //
+module {
+  llvm.func @free(!llvm.ptr<i8>)
+  llvm.func @concrete_checked_malloc(i64) -> !llvm.ptr<i8>
+  llvm.func @memref_add_plaintext_lwe_ciphertext_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i64) attributes {sym_visibility = "private"}
+  llvm.func @memref_bootstrap_lwe_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, i32, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.func @memref_keyswitch_lwe_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.func @memref_encode_expand_lut_for_bootstrap(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i1) attributes {sym_visibility = "private"}
+  llvm.func @_dfr_stop(i64) attributes {sym_visibility = "private"}
+  llvm.func @_dfr_start(i64, i1, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.mlir.global private constant @__constant_8xi64(dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>) {addr_space = 0 : i32, alignment = 64 : i64} : !llvm.array<8 x i64>
+  llvm.func @toy(%arg0: !llvm.ptr<i64>, %arg1: !llvm.ptr<i64>, %arg2: i64, %arg3: i64, %arg4: i64, %arg5: !llvm.ptr<i64>) -> !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> {
+    %0 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %1 = llvm.insertvalue %arg0, %0[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %2 = llvm.insertvalue %arg1, %1[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %3 = llvm.insertvalue %arg2, %2[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %4 = llvm.insertvalue %arg3, %3[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %5 = llvm.insertvalue %arg4, %4[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %6 = llvm.mlir.constant(144115188075855872 : i64) : i64
+    %7 = llvm.mlir.constant(1 : i64) : i64
+    %8 = llvm.mlir.constant(true) : i1
+    llvm.call @_dfr_start(%7, %8, %arg5) : (i64, i1, !llvm.ptr<i64>) -> ()
+    %9 = llvm.mlir.constant(8 : index) : i64
+    %10 = llvm.mlir.constant(1 : index) : i64
+    %11 = llvm.mlir.null : !llvm.ptr<i64>
+    %12 = llvm.getelementptr %11[%9] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %13 = llvm.ptrtoint %12 : !llvm.ptr<i64> to i64
+    %14 = llvm.mlir.addressof @__constant_8xi64 : !llvm.ptr<array<8 x i64>>
+    %15 = llvm.getelementptr %14[0, 0] : (!llvm.ptr<array<8 x i64>>) -> !llvm.ptr<i64>
+    %16 = llvm.mlir.constant(3735928559 : index) : i64
+    %17 = llvm.inttoptr %16 : i64 to !llvm.ptr<i64>
+    %18 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %19 = llvm.insertvalue %17, %18[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %20 = llvm.insertvalue %15, %19[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %21 = llvm.mlir.constant(0 : index) : i64
+    %22 = llvm.insertvalue %21, %20[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %23 = llvm.insertvalue %9, %22[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %24 = llvm.insertvalue %10, %23[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %25 = llvm.mlir.constant(512 : index) : i64
+    %26 = llvm.mlir.constant(1 : index) : i64
+    %27 = llvm.mlir.null : !llvm.ptr<i64>
+    %28 = llvm.getelementptr %27[%25] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %29 = llvm.ptrtoint %28 : !llvm.ptr<i64> to i64
+    %30 = llvm.mlir.constant(64 : index) : i64
+    %31 = llvm.add %29, %30  : i64
+    %32 = llvm.call @concrete_checked_malloc(%31) : (i64) -> !llvm.ptr<i8>
+    %33 = llvm.bitcast %32 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %34 = llvm.ptrtoint %33 : !llvm.ptr<i64> to i64
+    %35 = llvm.mlir.constant(1 : index) : i64
+    %36 = llvm.sub %30, %35  : i64
+    %37 = llvm.add %34, %36  : i64
+    %38 = llvm.urem %37, %30  : i64
+    %39 = llvm.sub %37, %38  : i64
+    %40 = llvm.inttoptr %39 : i64 to !llvm.ptr<i64>
+    %41 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %42 = llvm.insertvalue %33, %41[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %43 = llvm.insertvalue %40, %42[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %44 = llvm.mlir.constant(0 : index) : i64
+    %45 = llvm.insertvalue %44, %43[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %46 = llvm.insertvalue %25, %45[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %47 = llvm.insertvalue %26, %46[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %48 = llvm.mlir.constant(512 : i32) : i32
+    %49 = llvm.mlir.constant(6 : i32) : i32
+    %50 = llvm.mlir.constant(false) : i1
+    %51 = llvm.extractvalue %47[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %52 = llvm.extractvalue %47[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %53 = llvm.extractvalue %47[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %54 = llvm.extractvalue %47[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %55 = llvm.extractvalue %47[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %56 = llvm.extractvalue %24[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %57 = llvm.extractvalue %24[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %58 = llvm.extractvalue %24[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %59 = llvm.extractvalue %24[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %60 = llvm.extractvalue %24[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_encode_expand_lut_for_bootstrap(%51, %52, %53, %54, %55, %56, %57, %58, %59, %60, %48, %49, %50) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i1) -> ()
+    %61 = llvm.mlir.constant(748 : index) : i64
+    %62 = llvm.mlir.constant(1 : index) : i64
+    %63 = llvm.mlir.null : !llvm.ptr<i64>
+    %64 = llvm.getelementptr %63[%61] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %65 = llvm.ptrtoint %64 : !llvm.ptr<i64> to i64
+    %66 = llvm.mlir.constant(64 : index) : i64
+    %67 = llvm.add %65, %66  : i64
+    %68 = llvm.call @concrete_checked_malloc(%67) : (i64) -> !llvm.ptr<i8>
+    %69 = llvm.bitcast %68 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %70 = llvm.ptrtoint %69 : !llvm.ptr<i64> to i64
+    %71 = llvm.mlir.constant(1 : index) : i64
+    %72 = llvm.sub %66, %71  : i64
+    %73 = llvm.add %70, %72  : i64
+    %74 = llvm.urem %73, %66  : i64
+    %75 = llvm.sub %73, %74  : i64
+    %76 = llvm.inttoptr %75 : i64 to !llvm.ptr<i64>
+    %77 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %78 = llvm.insertvalue %69, %77[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %79 = llvm.insertvalue %76, %78[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %80 = llvm.mlir.constant(0 : index) : i64
+    %81 = llvm.insertvalue %80, %79[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %82 = llvm.insertvalue %61, %81[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %83 = llvm.insertvalue %62, %82[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %84 = llvm.mlir.constant(3 : i32) : i32
+    %85 = llvm.mlir.constant(4 : i32) : i32
+    %86 = llvm.mlir.constant(2048 : i32) : i32
+    %87 = llvm.mlir.constant(747 : i32) : i32
+    %88 = llvm.mlir.constant(0 : i32) : i32
+    %89 = llvm.extractvalue %83[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %90 = llvm.extractvalue %83[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %91 = llvm.extractvalue %83[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %92 = llvm.extractvalue %83[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %93 = llvm.extractvalue %83[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %94 = llvm.extractvalue %5[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %95 = llvm.extractvalue %5[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %96 = llvm.extractvalue %5[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %97 = llvm.extractvalue %5[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %98 = llvm.extractvalue %5[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_keyswitch_lwe_u64(%89, %90, %91, %92, %93, %94, %95, %96, %97, %98, %84, %85, %86, %87, %88, %arg5) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, !llvm.ptr<i64>) -> ()
+    %99 = llvm.mlir.constant(2049 : index) : i64
+    %100 = llvm.mlir.constant(1 : index) : i64
+    %101 = llvm.mlir.null : !llvm.ptr<i64>
+    %102 = llvm.getelementptr %101[%99] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %103 = llvm.ptrtoint %102 : !llvm.ptr<i64> to i64
+    %104 = llvm.mlir.constant(64 : index) : i64
+    %105 = llvm.add %103, %104  : i64
+    %106 = llvm.call @concrete_checked_malloc(%105) : (i64) -> !llvm.ptr<i8>
+    %107 = llvm.bitcast %106 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %108 = llvm.ptrtoint %107 : !llvm.ptr<i64> to i64
+    %109 = llvm.mlir.constant(1 : index) : i64
+    %110 = llvm.sub %104, %109  : i64
+    %111 = llvm.add %108, %110  : i64
+    %112 = llvm.urem %111, %104  : i64
+    %113 = llvm.sub %111, %112  : i64
+    %114 = llvm.inttoptr %113 : i64 to !llvm.ptr<i64>
+    %115 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %116 = llvm.insertvalue %107, %115[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %117 = llvm.insertvalue %114, %116[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %118 = llvm.mlir.constant(0 : index) : i64
+    %119 = llvm.insertvalue %118, %117[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %120 = llvm.insertvalue %99, %119[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %121 = llvm.insertvalue %100, %120[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %122 = llvm.mlir.constant(747 : i32) : i32
+    %123 = llvm.mlir.constant(512 : i32) : i32
+    %124 = llvm.mlir.constant(1 : i32) : i32
+    %125 = llvm.mlir.constant(23 : i32) : i32
+    %126 = llvm.mlir.constant(4 : i32) : i32
+    %127 = llvm.mlir.constant(0 : i32) : i32
+    %128 = llvm.extractvalue %121[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %129 = llvm.extractvalue %121[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %130 = llvm.extractvalue %121[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %131 = llvm.extractvalue %121[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %132 = llvm.extractvalue %121[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %133 = llvm.extractvalue %83[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %134 = llvm.extractvalue %83[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %135 = llvm.extractvalue %83[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %136 = llvm.extractvalue %83[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %137 = llvm.extractvalue %83[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %138 = llvm.extractvalue %47[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %139 = llvm.extractvalue %47[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %140 = llvm.extractvalue %47[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %141 = llvm.extractvalue %47[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %142 = llvm.extractvalue %47[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_bootstrap_lwe_u64(%128, %129, %130, %131, %132, %133, %134, %135, %136, %137, %138, %139, %140, %141, %142, %122, %123, %124, %125, %126, %127, %arg5) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, i32, !llvm.ptr<i64>) -> ()
+    %143 = llvm.extractvalue %83[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %144 = llvm.bitcast %143 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%144) : (!llvm.ptr<i8>) -> ()
+    %145 = llvm.extractvalue %47[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %146 = llvm.bitcast %145 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%146) : (!llvm.ptr<i8>) -> ()
+    %147 = llvm.mlir.constant(2049 : index) : i64
+    %148 = llvm.mlir.constant(1 : index) : i64
+    %149 = llvm.mlir.null : !llvm.ptr<i64>
+    %150 = llvm.getelementptr %149[%147] : (!llvm.ptr<i64>, i64) -> !llvm.ptr<i64>
+    %151 = llvm.ptrtoint %150 : !llvm.ptr<i64> to i64
+    %152 = llvm.mlir.constant(64 : index) : i64
+    %153 = llvm.add %151, %152  : i64
+    %154 = llvm.call @concrete_checked_malloc(%153) : (i64) -> !llvm.ptr<i8>
+    %155 = llvm.bitcast %154 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %156 = llvm.ptrtoint %155 : !llvm.ptr<i64> to i64
+    %157 = llvm.mlir.constant(1 : index) : i64
+    %158 = llvm.sub %152, %157  : i64
+    %159 = llvm.add %156, %158  : i64
+    %160 = llvm.urem %159, %152  : i64
+    %161 = llvm.sub %159, %160  : i64
+    %162 = llvm.inttoptr %161 : i64 to !llvm.ptr<i64>
+    %163 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %164 = llvm.insertvalue %155, %163[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %165 = llvm.insertvalue %162, %164[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %166 = llvm.mlir.constant(0 : index) : i64
+    %167 = llvm.insertvalue %166, %165[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %168 = llvm.insertvalue %147, %167[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %169 = llvm.insertvalue %148, %168[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %170 = llvm.extractvalue %169[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %171 = llvm.extractvalue %169[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %172 = llvm.extractvalue %169[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %173 = llvm.extractvalue %169[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %174 = llvm.extractvalue %169[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %175 = llvm.extractvalue %121[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %176 = llvm.extractvalue %121[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %177 = llvm.extractvalue %121[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %178 = llvm.extractvalue %121[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %179 = llvm.extractvalue %121[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_add_plaintext_lwe_ciphertext_u64(%170, %171, %172, %173, %174, %175, %176, %177, %178, %179, %6) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i64) -> ()
+    %180 = llvm.extractvalue %121[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %181 = llvm.bitcast %180 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%181) : (!llvm.ptr<i8>) -> ()
+    llvm.call @_dfr_stop(%7) : (i64) -> ()
+    llvm.return %169 : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+  }
+}
+
+
+// -----// IR Dump After ReconcileUnrealizedCasts (reconcile-unrealized-casts) ('builtin.module' operation) //----- //
+module {
+  llvm.func @free(!llvm.ptr<i8>)
+  llvm.func @concrete_checked_malloc(i64) -> !llvm.ptr<i8>
+  llvm.func @memref_add_plaintext_lwe_ciphertext_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i64) attributes {sym_visibility = "private"}
+  llvm.func @memref_bootstrap_lwe_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, i32, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.func @memref_keyswitch_lwe_u64(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.func @memref_encode_expand_lut_for_bootstrap(!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i1) attributes {sym_visibility = "private"}
+  llvm.func @_dfr_stop(i64) attributes {sym_visibility = "private"}
+  llvm.func @_dfr_start(i64, i1, !llvm.ptr<i64>) attributes {sym_visibility = "private"}
+  llvm.mlir.global private constant @__constant_8xi64(dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>) {addr_space = 0 : i32, alignment = 64 : i64} : !llvm.array<8 x i64>
+  llvm.func @toy(%arg0: !llvm.ptr<i64>, %arg1: !llvm.ptr<i64>, %arg2: i64, %arg3: i64, %arg4: i64, %arg5: !llvm.ptr<i64>) -> !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> {
+    %0 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %1 = llvm.insertvalue %arg0, %0[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %2 = llvm.insertvalue %arg1, %1[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %3 = llvm.insertvalue %arg2, %2[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %4 = llvm.insertvalue %arg3, %3[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %5 = llvm.insertvalue %arg4, %4[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %6 = llvm.mlir.constant(144115188075855872 : i64) : i64
+    %7 = llvm.mlir.constant(1 : i64) : i64
+    %8 = llvm.mlir.constant(true) : i1
+    llvm.call @_dfr_start(%7, %8, %arg5) : (i64, i1, !llvm.ptr<i64>) -> ()
+    %9 = llvm.mlir.constant(8 : index) : i64
+    %10 = llvm.mlir.constant(1 : index) : i64
+    %11 = llvm.mlir.null : !llvm.ptr<i64>
+    %12 = llvm.getelementptr %11[8] : (!llvm.ptr<i64>) -> !llvm.ptr<i64>
+    %13 = llvm.ptrtoint %12 : !llvm.ptr<i64> to i64
+    %14 = llvm.mlir.addressof @__constant_8xi64 : !llvm.ptr<array<8 x i64>>
+    %15 = llvm.getelementptr %14[0, 0] : (!llvm.ptr<array<8 x i64>>) -> !llvm.ptr<i64>
+    %16 = llvm.mlir.constant(3735928559 : index) : i64
+    %17 = llvm.inttoptr %16 : i64 to !llvm.ptr<i64>
+    %18 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %19 = llvm.insertvalue %17, %18[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %20 = llvm.insertvalue %15, %19[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %21 = llvm.mlir.constant(0 : index) : i64
+    %22 = llvm.insertvalue %21, %20[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %23 = llvm.insertvalue %9, %22[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %24 = llvm.insertvalue %10, %23[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %25 = llvm.mlir.constant(512 : index) : i64
+    %26 = llvm.mlir.constant(1 : index) : i64
+    %27 = llvm.mlir.null : !llvm.ptr<i64>
+    %28 = llvm.getelementptr %27[512] : (!llvm.ptr<i64>) -> !llvm.ptr<i64>
+    %29 = llvm.ptrtoint %28 : !llvm.ptr<i64> to i64
+    %30 = llvm.mlir.constant(64 : index) : i64
+    %31 = llvm.add %29, %30  : i64
+    %32 = llvm.call @concrete_checked_malloc(%31) : (i64) -> !llvm.ptr<i8>
+    %33 = llvm.bitcast %32 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %34 = llvm.ptrtoint %33 : !llvm.ptr<i64> to i64
+    %35 = llvm.mlir.constant(1 : index) : i64
+    %36 = llvm.sub %30, %35  : i64
+    %37 = llvm.add %34, %36  : i64
+    %38 = llvm.urem %37, %30  : i64
+    %39 = llvm.sub %37, %38  : i64
+    %40 = llvm.inttoptr %39 : i64 to !llvm.ptr<i64>
+    %41 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %42 = llvm.insertvalue %33, %41[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %43 = llvm.insertvalue %40, %42[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %44 = llvm.mlir.constant(0 : index) : i64
+    %45 = llvm.insertvalue %44, %43[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %46 = llvm.insertvalue %25, %45[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %47 = llvm.insertvalue %26, %46[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %48 = llvm.mlir.constant(512 : i32) : i32
+    %49 = llvm.mlir.constant(6 : i32) : i32
+    %50 = llvm.mlir.constant(false) : i1
+    llvm.call @memref_encode_expand_lut_for_bootstrap(%33, %40, %44, %25, %26, %17, %15, %21, %9, %10, %48, %49, %50) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i1) -> ()
+    %51 = llvm.mlir.constant(748 : index) : i64
+    %52 = llvm.mlir.constant(1 : index) : i64
+    %53 = llvm.mlir.null : !llvm.ptr<i64>
+    %54 = llvm.getelementptr %53[748] : (!llvm.ptr<i64>) -> !llvm.ptr<i64>
+    %55 = llvm.ptrtoint %54 : !llvm.ptr<i64> to i64
+    %56 = llvm.mlir.constant(64 : index) : i64
+    %57 = llvm.add %55, %56  : i64
+    %58 = llvm.call @concrete_checked_malloc(%57) : (i64) -> !llvm.ptr<i8>
+    %59 = llvm.bitcast %58 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %60 = llvm.ptrtoint %59 : !llvm.ptr<i64> to i64
+    %61 = llvm.mlir.constant(1 : index) : i64
+    %62 = llvm.sub %56, %61  : i64
+    %63 = llvm.add %60, %62  : i64
+    %64 = llvm.urem %63, %56  : i64
+    %65 = llvm.sub %63, %64  : i64
+    %66 = llvm.inttoptr %65 : i64 to !llvm.ptr<i64>
+    %67 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %68 = llvm.insertvalue %59, %67[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %69 = llvm.insertvalue %66, %68[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %70 = llvm.mlir.constant(0 : index) : i64
+    %71 = llvm.insertvalue %70, %69[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %72 = llvm.insertvalue %51, %71[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %73 = llvm.insertvalue %52, %72[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %74 = llvm.mlir.constant(3 : i32) : i32
+    %75 = llvm.mlir.constant(4 : i32) : i32
+    %76 = llvm.mlir.constant(2048 : i32) : i32
+    %77 = llvm.mlir.constant(747 : i32) : i32
+    %78 = llvm.mlir.constant(0 : i32) : i32
+    llvm.call @memref_keyswitch_lwe_u64(%59, %66, %70, %51, %52, %arg0, %arg1, %arg2, %arg3, %arg4, %74, %75, %76, %77, %78, %arg5) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, !llvm.ptr<i64>) -> ()
+    %79 = llvm.mlir.constant(2049 : index) : i64
+    %80 = llvm.mlir.constant(1 : index) : i64
+    %81 = llvm.mlir.null : !llvm.ptr<i64>
+    %82 = llvm.getelementptr %81[2049] : (!llvm.ptr<i64>) -> !llvm.ptr<i64>
+    %83 = llvm.ptrtoint %82 : !llvm.ptr<i64> to i64
+    %84 = llvm.mlir.constant(64 : index) : i64
+    %85 = llvm.add %83, %84  : i64
+    %86 = llvm.call @concrete_checked_malloc(%85) : (i64) -> !llvm.ptr<i8>
+    %87 = llvm.bitcast %86 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %88 = llvm.ptrtoint %87 : !llvm.ptr<i64> to i64
+    %89 = llvm.mlir.constant(1 : index) : i64
+    %90 = llvm.sub %84, %89  : i64
+    %91 = llvm.add %88, %90  : i64
+    %92 = llvm.urem %91, %84  : i64
+    %93 = llvm.sub %91, %92  : i64
+    %94 = llvm.inttoptr %93 : i64 to !llvm.ptr<i64>
+    %95 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %96 = llvm.insertvalue %87, %95[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %97 = llvm.insertvalue %94, %96[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %98 = llvm.mlir.constant(0 : index) : i64
+    %99 = llvm.insertvalue %98, %97[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %100 = llvm.insertvalue %79, %99[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %101 = llvm.insertvalue %80, %100[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %102 = llvm.mlir.constant(747 : i32) : i32
+    %103 = llvm.mlir.constant(512 : i32) : i32
+    %104 = llvm.mlir.constant(1 : i32) : i32
+    %105 = llvm.mlir.constant(23 : i32) : i32
+    %106 = llvm.mlir.constant(4 : i32) : i32
+    %107 = llvm.mlir.constant(0 : i32) : i32
+    llvm.call @memref_bootstrap_lwe_u64(%87, %94, %98, %79, %80, %59, %66, %70, %51, %52, %33, %40, %44, %25, %26, %102, %103, %104, %105, %106, %107, %arg5) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i32, i32, i32, i32, i32, i32, !llvm.ptr<i64>) -> ()
+    %108 = llvm.bitcast %59 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%108) : (!llvm.ptr<i8>) -> ()
+    %109 = llvm.bitcast %33 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%109) : (!llvm.ptr<i8>) -> ()
+    %110 = llvm.mlir.constant(2049 : index) : i64
+    %111 = llvm.mlir.constant(1 : index) : i64
+    %112 = llvm.mlir.null : !llvm.ptr<i64>
+    %113 = llvm.getelementptr %112[2049] : (!llvm.ptr<i64>) -> !llvm.ptr<i64>
+    %114 = llvm.ptrtoint %113 : !llvm.ptr<i64> to i64
+    %115 = llvm.mlir.constant(64 : index) : i64
+    %116 = llvm.add %114, %115  : i64
+    %117 = llvm.call @concrete_checked_malloc(%116) : (i64) -> !llvm.ptr<i8>
+    %118 = llvm.bitcast %117 : !llvm.ptr<i8> to !llvm.ptr<i64>
+    %119 = llvm.ptrtoint %118 : !llvm.ptr<i64> to i64
+    %120 = llvm.mlir.constant(1 : index) : i64
+    %121 = llvm.sub %115, %120  : i64
+    %122 = llvm.add %119, %121  : i64
+    %123 = llvm.urem %122, %115  : i64
+    %124 = llvm.sub %122, %123  : i64
+    %125 = llvm.inttoptr %124 : i64 to !llvm.ptr<i64>
+    %126 = llvm.mlir.undef : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+    %127 = llvm.insertvalue %118, %126[0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %128 = llvm.insertvalue %125, %127[1] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %129 = llvm.mlir.constant(0 : index) : i64
+    %130 = llvm.insertvalue %129, %128[2] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %131 = llvm.insertvalue %110, %130[3, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    %132 = llvm.insertvalue %111, %131[4, 0] : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)> 
+    llvm.call @memref_add_plaintext_lwe_ciphertext_u64(%118, %125, %129, %110, %111, %87, %94, %98, %79, %80, %6) : (!llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, !llvm.ptr<i64>, !llvm.ptr<i64>, i64, i64, i64, i64) -> ()
+    %133 = llvm.bitcast %87 : !llvm.ptr<i64> to !llvm.ptr<i8>
+    llvm.call @free(%133) : (!llvm.ptr<i8>) -> ()
+    llvm.call @_dfr_stop(%7) : (i64) -> ()
+    llvm.return %132 : !llvm.struct<(ptr<i64>, ptr<i64>, i64, array<1 x i64>, array<1 x i64>)>
+  }
+}
+
+
+===-------------------------------------------------------------------------===
+                         ... Pass statistics report ...
+===-------------------------------------------------------------------------===
+ArithExpandOps
+MLIRLowerableDialectsToLLVM
+ReconcileUnrealizedCasts
+
+===-------------------------------------------------------------------------===
+                         ... Execution time report ...
+===-------------------------------------------------------------------------===
+  Total Execution Time: 0.0348 seconds
+
+  ----Wall Time----  ----Name----
+    0.0003 (  1.0%)  ArithExpandOps
+    0.0022 (  6.2%)  MLIRLowerableDialectsToLLVM
+    0.0006 (  1.7%)  ReconcileUnrealizedCasts
+    0.0317 ( 91.1%)  Rest
+    0.0348 (100.0%)  Total
+
+Statistics
+--------------------------------------------------------------------------------
+size_of_secret_keys: 22360
+size_of_bootstrap_keys: 305971200
+size_of_keyswitch_keys: 36765696
+p_error: 9.528841716469495e-06
+global_p_error: 9.528841716469495e-06
+complexity: 57004821.0
+functions: {
+    toy: {
+        size_of_inputs: 16392
+        size_of_outputs: 16392
+        programmable_bootstrap_count: 1
+        programmable_bootstrap_count_per_parameter: {
+            BootstrapKeyParam(polynomial_size=512, glwe_dimension=4, input_lwe_dimension=747, level=1, base_log=23, variance=0.000000): 1
+        }
+        key_switch_count: 1
+        key_switch_count_per_parameter: {
+            KeyswitchKeyParam(level=3, base_log=4, variance=0.000000): 1
+        }
+        packing_key_switch_count: 0
+        clear_addition_count: 1
+        clear_addition_count_per_parameter: {
+            LweSecretKeyParam(dimension=2048): 1
+        }
+        encrypted_addition_count: 0
+        clear_multiplication_count: 0
+        encrypted_negation_count: 0
+    }
+}
+--------------------------------------------------------------------------------
+
+Compile:
+  time = 451.773 ms
+
+WARNING: The directory '/home/chinmay395/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Debug artifacts exported to: /home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/examples/concrete-python/artifacts_toy_cpu
+
+Programmable bootstrap count: 1
+Complexity: 57004821.0
+
+Key generation:
+  avg    = 1396.573 ms
+  median = 1396.573 ms
+  min    = 1396.573 ms
+  max    = 1396.573 ms
+
+Encrypt one input:
+  avg    = 5.603 ms
+  median = 5.603 ms
+  min    = 5.603 ms
+  max    = 5.603 ms
+
+Encrypted run() over 100 measured runs:
+  avg    = 109.035 ms
+  median = 101.014 ms
+  min    = 94.602 ms
+  max    = 205.027 ms
+
+Decrypt result:
+  avg    = 1.465 ms
+  median = 1.465 ms
+  min    = 1.465 ms
+  max    = 1.465 ms
+
+Correctness:
+  decrypted result = 26
+  expected result  = 26
+  match            = True
+
+Full encrypt -> run -> decrypt:
+  avg    = 104.701 ms
+  median = 104.346 ms
+  min    = 101.694 ms
+  max    = 109.350 ms
+
+Full call result:
+  26
+
+Notes:
+  - Compile and keygen are one-time costs.
+  - The run() benchmark is the one to compare CPU vs GPU execution.
+  - For this tiny circuit, GPU may not look impressive because one PBS is small and launch overhead matters.
+  - For larger circuits or batched PBS-heavy workloads, GPU becomes more meaningful.
