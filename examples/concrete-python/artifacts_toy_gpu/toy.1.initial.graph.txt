@@ -1,0 +1,6 @@
+%0 = x                    # EncryptedScalar<uint1>
+%1 = 2                    # ClearScalar<uint2>
+%2 = power(%0, %1)        # EncryptedScalar<uint1>
+%3 = 1                    # ClearScalar<uint1>
+%4 = add(%2, %3)          # EncryptedScalar<uint2>
+return %4

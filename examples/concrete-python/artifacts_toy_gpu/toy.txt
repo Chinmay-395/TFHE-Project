@@ -1,0 +1,3 @@
+@fhe.compiler({"x": "encrypted"})
+def toy(x):
+    return x ** 2 + 1
