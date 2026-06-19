@@ -54,22 +54,22 @@ token*
 # -------------------------
 # Concrete / FHE generated artifacts
 # -------------------------
-.concrete/
-artifacts/
-outputs/
-generated/
-compilation/
-compiled/
-mlir-dumps/
-fhe-dumps/
-*.so
-*.dylib
-*.dll
-*.o
-*.a
-*.bc
-*.ll
-*.mlir.tmp
+# .concrete/
+# artifacts/
+# outputs/
+# generated/
+# compilation/
+# compiled/
+# mlir-dumps/
+# fhe-dumps/
+# *.so
+# *.dylib
+# *.dll
+# *.o
+# *.a
+# *.bc
+# *.ll
+# *.mlir.tmp
 
 # Concrete client/server/key artifacts
 client.zip

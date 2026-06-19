@@ -6,7 +6,7 @@ def f(x):
 
 circuit = f.compile(inputset=range(8))
 circuit.keygen()
-x_enc = circuit.encrypt(5)
+x_enc = circuit.encrypt(7)
 result_enc = circuit.run(x_enc)
 result = circuit.decrypt(result_enc)
 print(result)
