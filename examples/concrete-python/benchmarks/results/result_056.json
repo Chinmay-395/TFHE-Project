@@ -1,0 +1,30 @@
+{
+  "width": 32,
+  "runs": 10,
+  "warmups": 3,
+  "loop_parallelize": false,
+  "dataflow_parallelize": false,
+  "use_gpu": false,
+  "OMP_NUM_THREADS": "4",
+  "SDFG_NUM_THREADS": null,
+  "SDFG_NUM_GPUS": null,
+  "SDFG_DEVICE_TO_CORE_RATIO": null,
+  "compile_seconds": 0.18648128400036512,
+  "keygen_seconds": 0.7669283530003668,
+  "run_mean_seconds": 0.8882211781000479,
+  "run_median_seconds": 0.8886493045001771,
+  "run_min_seconds": 0.8819157549996817,
+  "run_max_seconds": 0.8929605020002782,
+  "run_all_seconds": [
+    0.888178440000047,
+    0.8849639710006159,
+    0.8819157549996817,
+    0.8891201690003072,
+    0.887776589999703,
+    0.8929605020002782,
+    0.8900497459999315,
+    0.8897912279999218,
+    0.8873808059997828,
+    0.8900745740002094
+  ]
+}
