@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-06-30T20:25:18.480881+00:00",
+  "experiment_name": "C_omp_thread_scaling",
+  "workload": "nonlinear",
+  "width": 32,
+  "inputset_samples": 20,
+  "runs": 5,
+  "warmups": 2,
+  "loop_parallelize": true,
+  "dataflow_parallelize": false,
+  "use_gpu": false,
+  "OMP_NUM_THREADS": "2",
+  "SDFG_NUM_THREADS": null,
+  "SDFG_NUM_GPUS": null,
+  "SDFG_DEVICE_TO_CORE_RATIO": null,
+  "compile_seconds": 0.19582754299972294,
+  "keygen_seconds": 0.9149325449998287,
+  "run_mean_seconds": 0.5930976734000979,
+  "run_median_seconds": 0.5962347029999364,
+  "run_min_seconds": 0.5705085330000657,
+  "run_max_seconds": 0.6181116299999303,
+  "run_all_seconds": [
+    0.5962347029999364,
+    0.6011472260001938,
+    0.6181116299999303,
+    0.5705085330000657,
+    0.5794862750003631
+  ],
+  "python_executable": "/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.venvs/concrete/bin/python",
+  "working_directory": "/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/examples/concrete-python/benchmark-06-30"
+}

@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-06-30T20:24:43.928818+00:00",
+  "experiment_name": "B_width_scaling",
+  "workload": "nonlinear",
+  "width": 8,
+  "inputset_samples": 20,
+  "runs": 5,
+  "warmups": 2,
+  "loop_parallelize": true,
+  "dataflow_parallelize": false,
+  "use_gpu": false,
+  "OMP_NUM_THREADS": "4",
+  "SDFG_NUM_THREADS": null,
+  "SDFG_NUM_GPUS": null,
+  "SDFG_DEVICE_TO_CORE_RATIO": null,
+  "compile_seconds": 0.21313650699994469,
+  "keygen_seconds": 0.8188800950001678,
+  "run_mean_seconds": 0.22809385360005763,
+  "run_median_seconds": 0.22532361200001105,
+  "run_min_seconds": 0.20426747300007264,
+  "run_max_seconds": 0.25227160500026,
+  "run_all_seconds": [
+    0.24554944700003034,
+    0.22532361200001105,
+    0.21305713099991408,
+    0.20426747300007264,
+    0.25227160500026
+  ],
+  "python_executable": "/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.venvs/concrete/bin/python",
+  "working_directory": "/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/examples/concrete-python/benchmark-06-30"
+}

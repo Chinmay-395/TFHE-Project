@@ -1,0 +1,32 @@
+Implemented and ran the full CPU-only benchmark ecosystem under:
+
+[examples/concrete-python/benchmark-06-30](/examples/concrete-python/benchmark-06-30)
+
+Added:
+
+- [notes.txt](/examples/concrete-python/benchmark-06-30/notes.txt:1)
+- [runtime_worker.py](/examples/concrete-python/benchmark-06-30/runtime_worker.py:1)
+- [runtime_sweep.py](/examples/concrete-python/benchmark-06-30/runtime_sweep.py:1)
+- [console_output.md](/examples/concrete-python/benchmark-06-30/console_output.md:1)
+- all requested per-experiment CSVs, raw JSON folders, and [summary.csv](/examples/concrete-python/benchmark-06-30/results/summary.csv:1)
+
+I ran the sweep with:
+
+```bash
+source ./env.sh
+source .venvs/concrete/bin/activate
+cd examples/concrete-python/benchmark-06-30
+python runtime_sweep.py
+```
+
+All benchmark combos completed with `status=ok`. Fastest rows by median runtime were:
+
+```text
+A_linear_vs_nonlinear combo 0: linear, width=16, OMP=4, median=0.006168s
+B_width_scaling combo 0: nonlinear, width=4, OMP=4, median=0.143460s
+B_width_scaling combo 1: nonlinear, width=8, OMP=4, median=0.225324s
+A_linear_vs_nonlinear combo 1: nonlinear, width=16, OMP=4, median=0.242534s
+B_width_scaling combo 2: nonlinear, width=16, OMP=4, median=0.276256s
+```
+
+Verification done: syntax check passed, sweep completed, and all requested output files exist. I did not modify the older benchmark files; I left unrelated existing `notes/` worktree changes alone.

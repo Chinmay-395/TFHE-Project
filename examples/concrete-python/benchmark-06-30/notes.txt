@@ -1,0 +1,40 @@
+Concrete-Python CPU Runtime Benchmark Notes
+===========================================
+
+This folder contains small, self-contained experiments for understanding
+CPU-side Concrete-Python runtime behavior.
+
+The broader research motivation is to connect what the Concrete compiler
+produces to the runtime cost we observe later. In other words, these scripts
+help us ask: when the compiler sees different encrypted computations, how does
+that choice affect compile time, key generation time, and encrypted execution
+time on the CPU?
+
+Linear encrypted operations are expected to be cheaper because they usually do
+not require programmable bootstrapping (PBS). For example, adding 1 to an
+encrypted value is typically much cheaper than evaluating a nonlinear function.
+
+Nonlinear encrypted operations are expected to be more expensive because they
+usually lower to lookup-table / PBS-style work. In these experiments, x ** 2 + 1
+is the simple nonlinear workload used to trigger that kind of behavior.
+
+Width scaling tests whether larger encrypted vectors expose more parallel work.
+Here, width means the number of integer elements in one encrypted NumPy vector.
+A width of 16 means the input is a vector shaped like (16,), with each element
+encrypted.
+
+OMP_NUM_THREADS tests whether giving OpenMP more CPU threads improves runtime.
+Concrete's CPU execution can use threaded native code, and this environment
+variable is one common way to control how many CPU threads OpenMP may use.
+
+loop_parallelize tests Concrete's loop-level parallelism. Turning it on may let
+the generated computation split repeated work across CPU threads.
+
+dataflow_parallelize tests whether independent computation branches can run
+concurrently. The independent workload computes x ** 2 + 1 and y ** 2 + 1 in
+separate branches before adding them together.
+
+These are CPU-only experiments by default. They do not measure real
+concrete-cuda / GPUDFG execution because the current machine does not have CUDA
+support. The scripts keep a use_gpu flag in the records only so the benchmark
+configuration is explicit and portable to a future CUDA-capable machine.

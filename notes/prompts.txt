@@ -1,283 +1,107 @@
-```bash
-(concrete) chinmay395@pop-os:~/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe$ python examples/concrete-python/add_demo.py
-/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.venvs/concrete/lib/python3.10/site-packages/concrete/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
-  __import__("pkg_resources").declare_namespace(__name__)
-Compiling Concrete-Python circuit...
-Generating keys...
-Encrypting, running, and decrypting...
-2 + 6 = 8
-Concrete-Python demo OK
-```
+So lets go a step by step here, evaluate my understanding, I am running at an abstraction so that I can align myself well with the professor's intent/direction for the research. 
+Read through my thought process below carefully, and then properly organize the information and give me a systematic answer so that my understanding grows from first principle.
+so take every '#' below one by one, once I give you the go we will move the next, till then wait for counter questions on each of the part. 
 
-In the terminal I was able to get the above result after executing add_demo.py file as you suggested.
+============================================================================
+# mnemos_tutorial.pdf part 4 & part 5
 
+- PBS allows converts a noisy FHE to palatable one by encrypting the encryption using another key(i don't remember whether it's a private or public).
+- PBS is an incredibly computational expensive operation but it is possible because of FFT(Fast Fourier Transform).
 
-------------------------------------------------------------
+# mnemos_tutorial.pdf part 6
 
-```bash
-(concrete-ml) chinmay395@pop-os:~/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe$ python examples/concrete-ml/logreg_simulate.py
-Compiling Concrete-ML model...
-Clear prediction:    [0 1 0 0 1]
-FHE simulation pred: [0 1 0 0 1]
-Concrete-ML simulation demo OK
-```
-
-In the terminal I was able to get the above result after executing logreg_simulate.py file as you suggested.
-
---------------------------------------------------------------
-
-```bash
-chinmay395@pop-os:~/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe$ ./scripts/check_env.sh --full
-== OS ==
-No LSB modules are available.
-Distributor ID: Pop
-Description:    Pop!_OS 22.04 LTS
-Release:        22.04
-Codename:       jammy
-
-== CPU ==
-Architecture:                            x86_64
-CPU(s):                                  8
-On-line CPU(s) list:                     0-7
-Model name:                              Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
-NUMA node0 CPU(s):                       0-7
-
-== Common tools ==
-git       /usr/bin/git
-curl      /usr/bin/curl
-cmake     /usr/bin/cmake
-ninja     /usr/bin/ninja
-clang     /usr/bin/clang
-lld       /usr/bin/lld
-jq        /usr/bin/jq
-tree      /usr/bin/tree
-
-== Concrete-Python environment ==
-Python 3.10.12
-No broken requirements found.
-/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.venvs/concrete/lib/python3.10/site-packages/concrete/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
-  __import__("pkg_resources").declare_namespace(__name__)
-Concrete-Python import OK
-/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.venvs/concrete/lib/python3.10/site-packages/concrete/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
-  __import__("pkg_resources").declare_namespace(__name__)
-Compiling Concrete-Python circuit...
-Generating keys...
-Encrypting, running, and decrypting...
-2 + 6 = 8
-Concrete-Python demo OK
-
-== Concrete-ML environment ==
-Python 3.10.12
-xgboost 1.6.2 is not supported on this platform
-```
-
-Why does it says xgboost not supported, is it an important 
+Teach me cuda and GPU architecture, I don't have never learned GPU in any capacity, teach me why GPUs are used here, how the GPU architecture supports FFT and why GPUs are used. Teach the GPU architecture as well & what gpu programming and CUDA is. 
+Make sure the extreneous aspects of GPU related education is absconded so that I can focus it in the context of whats required for TFHE project.
+whenever teaching the concepts related to GPU which are mentioned in mnemos_tutorial.pdf file reference it.
 
 
-```bash
-chinmay395@pop-os:~/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe$ source ./env.sh
-cd examples/tfhe-rs-demo
-cargo run --release
-FHE project environment loaded:
-  FHE_ROOT=/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe
-  RUSTUP_HOME=/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.toolchains/rustup
-  CARGO_HOME=/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.toolchains/cargo
-    Updating crates.io index
-     Locking 79 packages to latest compatible versions
-      Adding generic-array v0.14.7 (available: v0.14.9)
-  Downloaded dyn-stack-macros v0.1.3
-  Downloaded find-msvc-tools v0.1.9
-  Downloaded crossbeam-deque v0.8.6
-  Downloaded version_check v0.9.5
-  Downloaded crypto-common v0.1.7
-  Downloaded cpufeatures v0.3.0
-  Downloaded aligned-vec v0.6.4
-  Downloaded serde_core v1.0.228
-  Downloaded inout v0.1.4
-  Downloaded autocfg v1.5.0
-  Downloaded arrayvec v0.7.6
-  Downloaded paste v1.0.15
-  Downloaded dyn-stack v0.13.2
-  Downloaded pulp-wasm-simd-flag v0.1.0
-  Downloaded heck v0.5.0
-  Downloaded equator-macro v0.4.2
-  Downloaded tfhe-versionable v0.7.0
-  Downloaded proc-macro2 v1.0.106
-  Downloaded shlex v1.3.0
-  Downloaded equator v0.4.2
-  Downloaded strum v0.27.2
-  Downloaded cpufeatures v0.2.17
-  Downloaded constant_time_eq v0.4.2
-  Downloaded generic-array v0.14.7
-  Downloaded tfhe-safe-serialize v0.1.0
-  Downloaded reborrow v0.5.5
-  Downloaded tfhe-versionable-derive v0.7.0
-  Downloaded crossbeam-utils v0.8.21
-  Downloaded num-complex v0.4.6
-  Downloaded strum_macros v0.27.2
-  Downloaded tfhe-csprng v0.9.0
-  Downloaded unicode-ident v1.0.24
-  Downloaded rayon-core v1.13.0
-  Downloaded typenum v1.20.0
-  Downloaded tfhe-ntt v0.7.1
-  Downloaded tfhe-fft v0.10.1
-  Downloaded raw-cpuid v11.6.0
-  Downloaded serde v1.0.228
-  Downloaded pulp v0.22.2
-  Downloaded libm v0.2.16
-  Downloaded itertools v0.14.0
-  Downloaded blake3 v1.8.5
-  Downloaded arrayref v0.3.9
-  Downloaded aes v0.8.4
-  Downloaded getrandom v0.2.17
-  Downloaded bytemuck v1.25.0
-  Downloaded serde_derive v1.0.228
-  Downloaded quote v1.0.45
-  Downloaded rayon v1.12.0
-  Downloaded num-traits v0.2.19
-  Downloaded rand_core v0.6.4
-  Downloaded syn v2.0.117
-  Downloaded keccak v0.1.6
-  Downloaded cc v1.2.61
-  Downloaded bitflags v2.11.1
-  Downloaded bincode v1.3.3
-  Downloaded either v1.15.0
-  Downloaded digest v0.10.7
-  Downloaded crossbeam-epoch v0.9.18
-  Downloaded cipher v0.4.4
-  Downloaded cfg-if v1.0.4
-  Downloaded block-buffer v0.10.4
-  Downloaded libc v0.2.186
-  Downloaded sha3 v0.10.9
-  Downloaded tfhe v1.6.1
-  Downloaded 65 crates (6.3MiB) in 1.77s (largest was `tfhe` at 1.7MiB)
-   Compiling proc-macro2 v1.0.106
-   Compiling quote v1.0.45
-   Compiling unicode-ident v1.0.24
-   Compiling version_check v0.9.5
-   Compiling serde_core v1.0.228
-   Compiling serde v1.0.228
-   Compiling autocfg v1.5.0
-   Compiling typenum v1.20.0
-   Compiling bytemuck v1.25.0
-   Compiling cfg-if v1.0.4
-   Compiling crossbeam-utils v0.8.21
-   Compiling libm v0.2.16
-   Compiling libc v0.2.186
-   Compiling generic-array v0.14.7
-   Compiling num-traits v0.2.19
-   Compiling paste v1.0.15
-   Compiling pulp v0.22.2
-   Compiling shlex v1.3.0
-   Compiling rayon-core v1.13.0
-   Compiling find-msvc-tools v0.1.9
-   Compiling bitflags v2.11.1
-   Compiling crossbeam-epoch v0.9.18
-   Compiling raw-cpuid v11.6.0
-   Compiling syn v2.0.117
-   Compiling crossbeam-deque v0.8.6
-   Compiling cc v1.2.61
-   Compiling crypto-common v0.1.7
-   Compiling inout v0.1.4
-   Compiling reborrow v0.5.5
-   Compiling either v1.15.0
-   Compiling pulp-wasm-simd-flag v0.1.0
-   Compiling cipher v0.4.4
-   Compiling block-buffer v0.10.4
-   Compiling dyn-stack-macros v0.1.3
-   Compiling cpufeatures v0.2.17
-   Compiling heck v0.5.0
-   Compiling aes v0.8.4
-   Compiling getrandom v0.2.17
-   Compiling rayon v1.12.0
-   Compiling blake3 v1.8.5
-   Compiling dyn-stack v0.13.2
-   Compiling digest v0.10.7
-   Compiling cpufeatures v0.3.0
-   Compiling tfhe v1.6.1
-   Compiling constant_time_eq v0.4.2
-   Compiling arrayvec v0.7.6
-   Compiling arrayref v0.3.9
-   Compiling keccak v0.1.6
-   Compiling rand_core v0.6.4
-   Compiling sha3 v0.10.9
-   Compiling itertools v0.14.0
-   Compiling serde_derive v1.0.228
-   Compiling equator-macro v0.4.2
-   Compiling tfhe-versionable-derive v0.7.0
-   Compiling strum_macros v0.27.2
-   Compiling equator v0.4.2
-   Compiling strum v0.27.2
-   Compiling num-complex v0.4.6
-   Compiling aligned-vec v0.6.4
-   Compiling bincode v1.3.3
-   Compiling tfhe-versionable v0.7.0
-   Compiling tfhe-safe-serialize v0.1.0
-   Compiling tfhe-csprng v0.9.0
-   Compiling tfhe-fft v0.10.1
-   Compiling tfhe-ntt v0.7.1
-   Compiling tfhe-rs-demo v0.1.0 (/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/examples/tfhe-rs-demo)
-    Finished `release` profile [optimized] target(s) in 10m 30s
-     Running `target/release/tfhe-rs-demo`
-5 + 3 = 8
-TFHE-rs demo OK
+# After part 6 of mnemos_tutorial.pdf
+
+Once we address the GPU programming, then will go back to concrete_compiler_tutorial.pdf alongside of zama documentation and you will teach me "STAGE 2 — End-to-end compilation walkthrough" which we covered previouly or maybe test my understanding using quiz or something.
+
+## My understanding of STAGE 2 — End-to-end compilation walkthrough
+
+what is `fhe.Configuration` in the code, what is 'compiler_verbose_mode' and 'compiler_debug_mode'
+
+```py
+
+configuration = fhe.Configuration(
+
+        compiler_verbose_mode=True,
+
+        compiler_debug_mode=True,
+
+    )
+
 ```
 
 
-This is reponse I got from the after running the command
+Stage 1 of the compilation process:-
 
+the arithmetic operations are actually a tracer objects and creates a computaional graph.
 
------------------------------------------
+stage 2 of the compilation process:-
 
-I absolutely do not get what this is suppose to mean
+a DAG is created based on those tracer object which can be isolated like a SSA operation
 
-Open VS Code workspace
-code hongyuan-fhe.code-workspace
+stage 3 of the compilation process:-
 
-EOF
+Inputset and bit-width measurement stage, making sure the input set within bit-width or else it will corrupt the plaintext with incorrect amount of "induced error" so that it will 
 
-cat > .gitignore <<'EOF'
-.venvs/
-.toolchains/
-.target/
-**/target/
-pycache/
-.pytest_cache/
-*.pyc
-*.so
-*.dylib
-*.dll
-*.egg-info/
-.ipynb_checkpoints/
-EOF
+Stage 4 — FHE dialect MLIR:-
 
-echo
-echo "== 14. Running lightweight import verification =="
+this stage translate the DAG into a MLIR.
 
-./scripts/check_env.sh
+```mlir
+module {
+  func.func @f(%arg0: !FHE.eint<3>) -> !FHE.eint<6> {
+    %c2_i3 = arith.constant 2 : i3
+    %cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>
+    %0 = "FHE.apply_lookup_table"(%arg0, %cst) : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>
+    %c1_i2 = arith.constant 1 : i2
+    %1 = "FHE.add_eint_int"(%0, %c1_i2) : (!FHE.eint<6>, i2) -> !FHE.eint<6>
+    return %1 : !FHE.eint<6>
+  }
+}
+```
 
-echo
-echo "Setup completed successfully."
-echo
-echo "Next commands:"
-echo " cd $PROJECT_ROOT"
-echo " ./scripts/check_env.sh --full"
-echo " code hongyuan-fhe.code-workspace"
-echo
-echo "For Concrete-Python:"
-echo " source scripts/use_concrete.sh"
-echo
-echo "For Concrete-ML:"
-echo " source scripts/use_concrete_ml.sh"
-echo
-echo "For Rust / TFHE-rs:"
-echo " source ./env.sh"
-BASH
+I understand that it created a list `%cst = arith.constant dense<[0, 1, 4, 9, 16, 25, 36, 49]> : tensor<8xi64>` precomputed squares till 7, since the `inputset = range(8)`, so my confusion is why does it require a FHE.apply_lookup_table `%0 = "FHE.apply_lookup_table"(%arg0, %cst) : (!FHE.eint<3>, tensor<8xi64>) -> !FHE.eint<6>`
 
-chmod +x setup_all.sh
+I also don't understand the following "That lookup table later lowers to TFHE keyswitch + bootstrap."
+is the tensor mentioned here same as tensor in the GPU. From my understanding GPU tensor is a 
 
+Stage 5/6/7/8 — From FHE MLIR to binary
+Then Concrete lowers further to backend calls, LLVM IR, and a native shared library.
+I understand the pipeline that goes like FHE dialect to FHE transforms to TFHE dialect to TFHE parameterization to Concrete dialect to LLVM IR to native .so binary
 
-Then run it:
+but what to look/observe/infer for, am I even ready for this topic based on my past understanding, what all things are dependencies, more importantly is something that will enable to progress further in the same direction as the professor.
 
-```bash
-./setup_all.sh
+I am yet to complete part 4,5,6,7 of concrete_compiler.pdf
+
+# understand what the output I got from the benchmark worker.
+
+I want to learn the runtime by running a few benchmark as well as making sense of already created benchmarks, these benchmark cannot operate. What happens `runtime_worker.py` ;
+what are all these parameters namely: width, runs, warmups, loop_parallelize, dataflow_parallelize, use_gpu, OMP_NUM_THREADS, SDFG_NUM_THREADS, SDFG_NUM_GPUS, SDFG_DEVICE_TO_CORE_RATIO, compile_seconds, keygen_seconds, run_mean_seconds, run_median_seconds, run_min_seconds, run_max_seconds, run_all_seconds
+
+what to look/observe/infer from the data collected, let me know if you need the summary.csv to understand the data and teach me what's I can observe.
+
+I believe the `runtime_sweep.py` just simply aggregates the data into the CSV.
+
+tell me what this does:-
+```txt
+OMP_NUM_THREADS=1, taskset -c 0
+OMP_NUM_THREADS=2, taskset -c 0-1
+OMP_NUM_THREADS=4, taskset -c 0-3
+OMP_NUM_THREADS=8, taskset -c 0-7
+```
+
+why are we setting these things:-
+```txt
+For your current CPU-only experiment, vary in this order:
+
+1. width
+2. OMP_NUM_THREADS
+3. loop_parallelize
+4. dataflow_parallelize
+5. taskset CPU affinity
+```

@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-06-30T20:26:09.624681+00:00",
+  "experiment_name": "E_dataflow_parallelize",
+  "workload": "independent",
+  "width": 16,
+  "inputset_samples": 20,
+  "runs": 5,
+  "warmups": 2,
+  "loop_parallelize": true,
+  "dataflow_parallelize": true,
+  "use_gpu": false,
+  "OMP_NUM_THREADS": "4",
+  "SDFG_NUM_THREADS": null,
+  "SDFG_NUM_GPUS": null,
+  "SDFG_DEVICE_TO_CORE_RATIO": null,
+  "compile_seconds": 0.40542433700011316,
+  "keygen_seconds": 0.9077975269997296,
+  "run_mean_seconds": 1.487406892600029,
+  "run_median_seconds": 1.5004709869999715,
+  "run_min_seconds": 1.312762620000285,
+  "run_max_seconds": 1.67769489300008,
+  "run_all_seconds": [
+    1.6165942299999188,
+    1.312762620000285,
+    1.5004709869999715,
+    1.3295117329998902,
+    1.67769489300008
+  ],
+  "python_executable": "/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/.venvs/concrete/bin/python",
+  "working_directory": "/home/chinmay395/coding/research_work/Prof-Hongyuan-Liu/hongyuan-liu-fhe/examples/concrete-python/benchmark-06-30"
+}

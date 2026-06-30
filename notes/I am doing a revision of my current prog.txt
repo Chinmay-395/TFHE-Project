@@ -1,0 +1,15 @@
+I am doing a revision of my current progress, before resume to MNEMOS part 7.
+==========================================================
+FHE is an encryption mechanism wherein the ciphertext is made from = plain-text + secret-key + noise
+
+the noise usually increases when arithmetic operations are performed on two or more homomorphic functions.
+
+The FHE is made possible by PBS(programmable bootstrapping)
+
+PBS stages are:-
+	1. Model Switching
+	2. Blind Rotation
+	3. Sample representation
+	4. Key Switching
+
+The blind rotation is a costly operation, which has GPU oriented tasks, wherein 
