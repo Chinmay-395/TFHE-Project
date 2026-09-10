@@ -13,7 +13,35 @@ The setup currently supports:
 - Source-code reading for Zama Concrete, Concrete-ML, and TFHE-rs
 - VS Code workspace-based development
 
-This setup is CPU-first. The local machine used for this setup has Intel UHD Graphics and does not have an NVIDIA CUDA GPU, so CUDA/GPU execution is intentionally not configured here.
+This setup is CPU-first. The local machine used for this setup has Intel UHD Graphics and does not have an NVIDIA CUDA GPU, so the **host** install described below is CPU-only.
+
+For GPU work, use the Docker image instead of the host install -- see
+**[docs/DOCKER.md](docs/DOCKER.md)**.
+
+---
+
+## 0. GPU / Docker (any NVIDIA machine)
+
+The host setup in the rest of this README installs into this specific laptop.
+To run the same stack on a GPU node (CloudLab or otherwise), or to hand a
+reproducible environment to someone else, use the container instead. The host
+supplies only an NVIDIA driver; CUDA, Concrete-Python with GPU support,
+Concrete-ML, Rust and tfhe-rs all come from the image.
+
+```bash
+sudo ./docker/host-setup.sh   # Docker + NVIDIA Container Toolkit
+make build                    # ~10 min
+make preflight                # what GPU / driver / compute capability is here
+make bench-gpu                # the A-E sweep with GPU offload
+```
+
+`make help` lists everything. On a machine without an NVIDIA GPU the same
+targets work and run CPU-only (`sudo ./docker/host-setup.sh --no-gpu` to
+install just Docker).
+
+Full guide, including the compute-capability portability problem and the
+compile-time / run-time debugging workflow: **[docs/DOCKER.md](docs/DOCKER.md)**.
+Build rationale and current status: [docs/DOCKERIZATION-LOG.md](docs/DOCKERIZATION-LOG.md).
 
 ---
 

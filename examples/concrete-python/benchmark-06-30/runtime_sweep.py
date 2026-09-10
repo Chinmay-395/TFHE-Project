@@ -15,7 +15,12 @@ CONSOLE_OUTPUT = ROOT / "console_output.md"
 RUNS = 5
 WARMUPS = 2
 INPUTSET_SAMPLES = 20
-USE_GPU = 0
+
+# CPU-only unless asked otherwise. Set FHE_USE_GPU=1 to offload to CUDA; the
+# Docker image wires this up for you (make bench-gpu). Every result row and
+# the console log record the value that was actually used, so CPU and GPU
+# sweeps stay distinguishable after the fact.
+USE_GPU = int(os.environ.get("FHE_USE_GPU", "0"))
 
 CSV_COLUMNS = [
     "experiment_name",
@@ -267,7 +272,8 @@ def main():
     CONSOLE_OUTPUT.write_text(
         "# Concrete-Python CPU Runtime Sweep Console Output\n\n"
         f"Started: {timestamp()}\n\n"
-        "This sweep is CPU-only by default; use_gpu=0 for all requested runs.\n",
+        f"use_gpu={USE_GPU} for all runs in this sweep "
+        f"({'GPU offload enabled' if USE_GPU else 'CPU only'}).\n",
         encoding="utf-8",
     )
 

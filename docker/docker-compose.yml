@@ -1,0 +1,69 @@
+# Compose entry points for the FHE research container.
+#
+#   docker compose -f docker/docker-compose.yml run --rm dev
+#   docker compose -f docker/docker-compose.yml run --rm bench
+#
+# The build context is the repository root, so paths in the Dockerfile are
+# repo-relative and .dockerignore applies.
+
+x-common: &common
+  image: ${FHE_IMAGE:-fhe-research}:${FHE_TAG:-latest}
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+    target: ${FHE_TARGET:-runtime}
+    args:
+      CUDA_TAG: ${CUDA_TAG:-12.4.1}
+      UBUNTU_TAG: ${UBUNTU_TAG:-ubuntu22.04}
+      RUST_VERSION: ${RUST_VERSION:-1.95.0}
+      CONCRETE_VERSION: ${CONCRETE_VERSION:-2.11.0}
+      CONCRETE_ML_VERSION: ${CONCRETE_ML_VERSION:-1.9.0}
+      CUDA_ARCHS: ${CUDA_ARCHS:-70-real;75-real;80-real;86-real;89-real;90-real;90-virtual}
+  # Requesting GPUs on a host that has none makes the container fail to start
+  # with "could not select device driver". On a CPU-only machine set
+  # FHE_GPUS=0, or use the Makefile, which detects the GPU for you.
+  gpus: ${FHE_GPUS:-all}
+  ipc: host
+  ulimits:
+    memlock: -1
+    stack: 67108864
+  environment:
+    # Left unset by default; entrypoint.sh derives them from the hardware.
+    OMP_NUM_THREADS: ${OMP_NUM_THREADS:-}
+    SDFG_NUM_GPUS: ${SDFG_NUM_GPUS:-}
+    SDFG_NUM_THREADS: ${SDFG_NUM_THREADS:-}
+    SDFG_MAX_BATCH_SIZE: ${SDFG_MAX_BATCH_SIZE:-}
+    SDFG_DEVICE_TO_CORE_RATIO: ${SDFG_DEVICE_TO_CORE_RATIO:-}
+    FHE_USE_GPU: ${FHE_USE_GPU:-}
+  volumes:
+    # Live source. Edits on the host take effect immediately; results written
+    # by the sweeps land back in the working tree.
+    - ../examples:/workspace/examples
+    - ../scripts:/workspace/scripts
+    - ../notes:/workspace/notes
+  working_dir: /workspace
+
+services:
+  # Interactive shell with everything activated.
+  dev:
+    <<: *common
+    stdin_open: true
+    tty: true
+    command: ["bash"]
+
+  # One-shot: run the A-E benchmark sweep and exit. Results land in
+  # examples/concrete-python/benchmark-06-30/results/ on the host.
+  bench:
+    <<: *common
+    working_dir: /workspace/examples/concrete-python/benchmark-06-30
+    command: ["python", "runtime_sweep.py"]
+
+  # Hardware/report only.
+  preflight:
+    <<: *common
+    command: ["fhe-preflight"]
+
+  # tfhe-rs GPU smoke test. Requires an image built with --target tfhe-gpu.
+  tfhe-gpu:
+    <<: *common
+    command: ["tfhe-rs-gpu-demo"]

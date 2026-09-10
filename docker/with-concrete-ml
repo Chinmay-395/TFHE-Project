@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#
+# Run a command in the Concrete-ML virtualenv.
+#
+#   with-concrete-ml python examples/concrete-ml/logreg_simulate.py
+#
+# Concrete-ML pins an older concrete-python than the standalone environment
+# (1.9.0 -> 2.10.0, vs 2.11.0), so the two live in separate venvs. The default
+# interpreter on PATH is the standalone one.
+
+set -euo pipefail
+
+VENV="${VENV_ROOT:-/opt/venvs}/concrete-ml"
+[ -d "$VENV" ] || { echo "Concrete-ML venv not found at $VENV" >&2; exit 1; }
+
+export VIRTUAL_ENV="$VENV"
+export PATH="$VENV/bin:$PATH"
+unset PYTHONHOME
+
+exec "$@"

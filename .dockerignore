@@ -1,0 +1,39 @@
+# Keep the build context tiny. The working tree is ~257k files, but almost all
+# of that is either rebuilt inside the image (venvs, Rust toolchain, upstream
+# clones) or irrelevant to it.
+#
+# Anything excluded here can still be bind-mounted at run time -- see
+# docker/docker-compose.yml.
+
+.git
+.gitignore
+
+# Recreated inside the image at /opt/venvs and /opt/rust.
+.venvs/
+.toolchains/
+
+# Cloned inside the image (docker/Dockerfile, WITH_REPOS build arg), or
+# bind-mounted for source reading. Multiple GB with submodules.
+repos/
+
+# Build output.
+**/target/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Editor / OS.
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+*.swp
+
+# Large reference PDFs; read these on the host.
+notes/Material/
+
+# Benchmark output is written back out through a bind mount, not baked in.
+**/results/
+**/.~lock.*#
