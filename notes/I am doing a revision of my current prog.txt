@@ -1,4 +1,4 @@
-I am doing a revision of my current progress, before resume to MNEMOS part 7.
+I am doing a revision of my current progress, before resume to MNEMOS part 8 till I ran the experiments A to E.
 ==========================================================
 FHE is an encryption mechanism wherein the ciphertext is made from = plain-text + secret-key + noise
 
@@ -12,4 +12,428 @@ PBS stages are:-
 	3. Sample representation
 	4. Key Switching
 
-The blind rotation is a costly operation, which has GPU oriented tasks, wherein 
+
+The blind rotation is a costly operation, which has GPU oriented tasks, FFT is used to speed it up from O(N^2) to O(n * log n) wherein it uses MAC(multiply accumulate of (relatively) simple arithmetic operations), more or less these are matrix multiply operations.
+
+GPUs are suitable because they can handle massive parallel operations done on the data at the same time.
+GPUs comprise of:-
+	- Graphic Processing Cluster
+	- GPCs comprise of SM (streaming multiprocessors)
+	- SMs comprise of warps and a tensor core
+	- Warps comprise of 32 threads
+
+GPUs memory hierarchy:-
+	- registers
+	- L1 cache is used by a single SM
+	- L2 cache is shared by multiple SM
+	- VRAM
+
+These are PBS requires BSK which is big object data around 50-400MB which needs to be moved from VRAM to L1 cache to be operated on. Since BSK is so big, it moved from VRAM to L2 cache to L1 cache chunk by chunk.
+
+
+The chip layout includes:
+Graphics Processing Clusters (GPCs): The GPU is divided into seven GPCs.
+Streaming Multiprocessors (SMs): Each GPC contains multiple SMs.
+Warp Architecture: Inside each SM, there are many warps.
+Core Types: Each warp consists of 32 CUDA (shading) cores and one tensor core. Additionally, each SM houses one ray tracing core.
+In total, this configuration provides the GPU with 10,752 CUDA cores, 336 tensor cores, and 84 ray tracing cores. Each core type serves a specific purpose:
+
+CUDA Cores: Serve as simple binary calculators for addition and multiplication, handling the bulk of the work for video games.
+Tensor Cores: Specialized for matrix multiplication and addition, critical for AI, neural networks, and geometric transformations.
+Ray Tracing Cores: The largest but fewest in number, dedicated solely to executing ray tracing algorithms.
+
+==============================================
+
+Email history in the markdown file
+
+```md
+# Email Thread History: 🔬-ongoing-research-prof-hongyuan-liu / TFHE / GPU
+
+**From: Chinmay Dali**
+**Date:** April 14, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hello Professor Liu,
+My name is Chinmay Dali. I graduated with a Master's in Computer Science from Stevens Institute of Technology in 2024 and hold a Bachelor's degree in Computer Science from Mumbai University. Currently, I am working as a software engineer in the financial services sector...
+
+---
+
+**From: Hongyuan Liu**
+**Date:** April 14, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+Thanks for reaching out. Your compiler background looks solid.
+Before we discuss further, I want to be upfront: the research direction I'm currently exploring would likely require a consistent time commitment. Given that you're working full-time, I want to make sure that's realistic for you before we go further.
+
+---
+
+**From: Chinmay Dali**
+**Date:** April 14, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Dear Professor Liu,
+Thank you for the quick response. I understand the importance of a consistent commitment to the research.
+I am able to dedicate approximately 15–20 hours per week to this work on a volunteer basis. I would be happy to contribute through implementation, experiments, tooling, or literature reviews or wherever I can be most useful to the team.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** April 17, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+Would Tuesday April 22nd at 8:00 PM work for a Zoom call?
+
+---
+
+**From: Chinmay Dali**
+**Date:** April 17, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Dear Professor Liu,
+Thank you for the invitation and taking the time to speak to me.
+To clarify the schedule, Tuesday is April 21st and Wednesday is April 22nd. I am available at 8:00 PM on either of those days. Please let me know which date you would prefer for the Zoom call.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** April 20, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+Let's go with Tuesday, April 21st at 8:00 PM. I'll send over a Zoom link beforehand.
+
+---
+
+**From: Chinmay Dali**
+**Date:** April 20, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Professor,
+Thank you very much for confirming. I truly appreciate you taking the time from your busy schedule to speak with me; it means a lot.
+I look forward to our call tomorrow at 8:00 PM.
+
+---
+
+**From: H LIU (via Google Docs)**
+**Date:** April 21, 2026
+**Subject:** Document shared with you: "TFHE-GPU-2026"
+
+H LIU (lliuhy@gmail.com) has invited you to edit the following document:
+TFHE-GPU-2026
+
+---
+
+**From: Hongyuan Liu**
+**Date:** April 21, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+The Zoom link: https://stevens.zoom.us/my/hyliu
+Talk to you soon at 8:00 pm.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** April 21, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+I've attached two tutorials that should help you get started. Please keep them for your own reference and do not share or publish them. I've also shared a Google Doc with you.
+Feel free to use Claude Code or other tools to help set up the ZAMA TFHE framework.
+Please let me know if you are interested in this topic and would like to move forward.
+
+---
+
+**From: Chinmay Dali**
+**Date:** April 21, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Professor Liu,
+Thank you for taking the time to speak with me today.
+I have received the Google Doc and the attached tutorials. I will review all the materials, including the ZAMA TFHE framework, and get back to you shortly.
+
+---
+
+**From: Chinmay Dali**
+**Date:** April 29, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Professor, I have set up the project environment and completed the initial verification steps, including checking the Concrete-Python setup and required tooling... I would like you to clarify whether I should first focus on GPU programming/architecture fundamentals or continue building the compiler/FHE understanding in parallel.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** April 29, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+Thanks for the update! This is a very good progress...
+In the beginning stage, we can do something very simple (and interesting):
+Mainstream FHE schemes are CKKS, BGV, BFV, TFHE. Zama goes in the TFHE direction. Currently, not much understand is there about what GPU bottlenecks are for each scheme to represent ML models. This point I believe might worth looking at.
+
+---
+
+**From: Chinmay Dali**
+**Date:** May 15, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hello Professor,
+I wanted to share a brief progress update... My current goal is to clearly understand the path from a Python function to a Tracer object, then to a computation graph/DAG, and finally into MLIR.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** May 17, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+Thanks for the update. This is very good progress.
+I think your current direction is right. For now, please keep focusing on the Concrete Python examples and the path from python code and tracing to the computation graph and MLIR.
+
+---
+
+**From: Chinmay Dali**
+**Date:** May 28, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Professor,
+Can you please provide the all code samples which you have mentioned in the concrete_compiler_tutorial.pdf as the exercise topics.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** May 31, 2026
+**Subject:** Prospective volunteer contribution in compiler research
+
+Hi Chinmay,
+Thanks for your message. I was traveling in the past a few days, but I will take a closer look and respond very soon!
+
+---
+
+**From: Hongyuan Liu**
+**Date:** June 4, 2026
+**Subject:** TFHE / GPU
+
+Hi Chinmay,
+I saw your repository on the github. You have done a lot of work and have been understanding the landscape very well. You have set up the env on your computer and also analyzed how the python code is lowered to C/CUDA API calls.
+
+I also did some explorations about this. As beginners in FHE (as we are right now), my thinking is we can take a look at the runtime part first. The runtime takes the lowered ops as inputs, and then decide (in very simple and static way) which parts go to CPU and which parts go to GPU.
+
+I had some apps having better performance on CPU compared to GPU. This shows an opportunity that the current scheduling may not be optimal.
+
+One of the future direction is to change the way of scheduling, supported by a performance model.
+
+We may need to understand more about GPUDFG.hpp / GPUDFG.cpp. This is the runtime scheduler.
+
+For example, as the first step, we can change this file, to set up two extreme baselines: all ops on CPU / all ops on GPU. (Is this a reasonable direcition to you?
+
+Another thing is could you make your repository on Github private (as we don’t want ongoing work public)? You can invite me to your repo as well (my Github id is “bigwater”).
+
+Do you still have Stevens VPN available (if your stevens id still works, it should)? If you still have, I can help you access the GPUs.
+
+---
+
+**From: Chinmay Dali**
+**Date:** June 8, 2026
+**Subject:** TFHE / GPU
+
+Hi Professor Liu,
+Regarding the repository, I've made it private immediately and invited you... My Stevens ID is still active, although alumni don't get access to the Stevens VPN. Could we also schedule a short call sometime this week or next week?
+https://liuhongyuan.com
+
+---
+
+**From: Hongyuan Liu**
+**Date:** June 9, 2026
+**Subject:** TFHE / GPU
+
+Hi Chinmay,
+I received the invitation and joined your repo.
+
+Regarding GPU access and the RA-related process, I will check what is possible on my side.
+
+A short Zoom call sounds good. How about this Friday, June 12, at 4:00 PM ET? If that works for you, I can send a Zoom link.
+
+And thanks! My cat is very happy to hear that (check her IG: lume_miao).
+
+---
+
+**From: Chinmay Dali**
+**Date:** June 11, 2026
+**Subject:** TFHE / GPU
+
+Hi Professor Liu,
+That works for me. I am available tomorrow, Friday, June 12, at 4:00 PM ET for a short Zoom call.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** June 12, 2026
+**Subject:** TFHE / GPU
+
+Cool. Talk to you 4 pm.
+https://stevens.zoom.us/my/hyliu
+
+---
+
+**From: Chinmay Dali**
+**Date:** June 12, 2026
+**Subject:** TFHE / GPU
+
+👍
+
+---
+
+**From: Hongyuan Liu**
+**Date:** June 12, 2026
+**Subject:** TFHE / GPU
+
+I have shared the repository with you (github: Chinmay-395).
+
+---
+
+**From: Hongyuan Liu**
+**Date:** June 12, 2026
+**Subject:** bigwater invited you to bigwater/fhe-gpu-characterization
+
+@bigwater has invited you to collaborate on the bigwater/fhe-gpu-characterization repository.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** June 20, 2026
+**Subject:** TFHE / GPU
+
+Hi Chinmay,
+I wanted to first check whether you have had time to look into the TFHE / Zama runtime after our meeting.
+
+If so, could you send me a short update on what you have found so far? I am interested in how the runtime schedules operators on CPU/GPU, how the CPU-side threads and C/C API calls coordinate, and any observations from GPUDFG.hpp / GPUDFG.cpp.
+
+If you have run any small experiments or made any changes in the repo, please point me to the relevant commits or notes.
+
+I am also trying to see whether there is a well-scoped part-time research task here. At this point, I do not have funding for a full-time RA position, so the only possibility would be a small part-time hourly arrangement, if the task makes sense and if the HR / work authorization process works out. Are you currently under OPT?
+
+---
+
+**From: Chinmay Dali**
+**Date:** June 21, 2026
+**Subject:** TFHE / GPU
+
+Hello Professor,
+I ran a few small Concrete-Python toy programs and CPU-side runtime benchmarking experiments. I have pushed the scripts, artifacts, and generated results to GitHub... Yes, I am on STEM OPT. I would be happy to explore a paid part-time hourly research arrangement.
+
+---
+
+**From: Chinmay Dali**
+**Date:** June 30, 2026
+**Subject:** TFHE / GPU
+
+Hello Professor Liu, 
+I wanted to share a brief progress update on my work over the past couple of weeks. I have now worked through the MNEMOS tutorial up to Part 7 and have been focusing on the conceptual chain from TFHE basics to the GPU bottleneck: noise growth, LWE/GLWE, programmable bootstrapping, lookup tables/TLUs, key switching, bootstrapping keys, blind rotation, FFT/Tangent FFT, and the GPU memory hierarchy.
+
+My current understanding is that PBS is the central runtime bottleneck in TFHE: the compiler tries to reduce the number of PBS calls, while the runtime/GPU side tries to reduce the cost of each PBS. MNEMOS makes sense to me as a runtime optimization direction because blind rotation repeatedly streams large BSK data, making the workload heavily memory-bound rather than purely compute-bound.
+
+I also ran the new CPU-only benchmark-06-30 [Link] benchmark set, covering five experiments:
+
+  * Linear vs. Nonlinear, which compares cheap encrypted linear operations against nonlinear PBS/TLU-style work;
+  * Width Scaling, which measures how runtime changes as encrypted vector width increases;
+  * OMP Thread Scaling, which tests whether increasing OpenMP CPU threads improves runtime;
+  * Loop Parallelization On/Off, which checks the effect of Concrete’s loop-level parallelism; and
+  * Dataflow Parallelization On/Off, which tests whether independent computation branches benefit from dataflow parallelism.
+
+When you have a chance, could you please let me know what the process would be for accessing the GPUs through Stevens VPN.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** June 30, 2026
+**Subject:** TFHE / GPU
+
+Hi Chinmay,
+Thanks for the update! I’m traveling and will get back to you soon.
+Your STEM OPT status is a bit complex (I don’t fully understand the rules either) on my end. We may need to talk sometime about it..
+
+---
+
+**From: Chinmay Dali**
+**Date:** July 9, 2026
+**Subject:** TFHE / GPU
+
+Hello Professor Liu,
+Following up on our last exchange, I would like to schedule a short call to discuss the project updates I sent previously and to request access to the GPU. Would you have any availability next week?
+
+---
+
+**From: Hongyuan Liu**
+**Date:** July 13, 2026
+**Subject:** TFHE / GPU
+
+Hi Chinmay,
+Sorry for my late response. How about in the week of July 20? I have been busy with a deadline recently. I will let you know soon.
+
+---
+
+**From: Chinmay Dali**
+**Date:** July 14, 2026
+**Subject:** TFHE / GPU
+
+Hi Professor Liu,
+That works for me. I am currently unsure of my availability for Monday or Wednesday next week, but I am available for the rest of the week.
+
+---
+
+**From: Chinmay Dali**
+**Date:** July 21, 2026
+**Subject:** TFHE / GPU
+
+Dear Professor Liu,
+I am writing to let you know that I was unable to work on the project for the past three weeks. I will be resuming my work this week and moving forward with the next steps we discussed.
+
+---
+
+**From: Hongyuan Liu**
+**Date:** July 23, 2026
+**Subject:** TFHE / GPU
+
+Hi Chinmay,
+How about a short zoom meeting on Sunday 8 pm [July 26]?
+```
+
+
+================================================
+The email I want to draft to the professor to the response, before drafting the email, check whether I've address all the questions professor asked in the email thread. This email will have the update regarding the project and work I've done so far. Based on the below thoughts I will later draft the email but first help me check whether I've completely addressed all the questions professor proposed in the previous emails as well as my learning till now and the bottleneck I am facing.
+================================================
+
+The inuendo the project:
+
+So you(professor) wanted me to benchmark different ML models different GPUs with different FHE schemes [or like some combinatorics of these] so as to:-
+- Select one model, perhaps a small MLP or CNN.
+- Convert or implement it in both backends.
+- Run both on the same GPU where possible.
+- Compare their performance and GPU behavior.
+
+So far what I've done in my repository:-
+Reproducible FHE environment 
+	→ basic encrypted examples
+	→ inspect compiler output
+	→ characterize PBS-heavy workloads
+	→ study CPU parallelism
+	→ eventually transfer experiments to CUDA/GPU hardware
+
+
+From what I under from the slide-deck of MNEMOS is that:
+
+The BSK is huge, 50-400MB(as mentioned in the slide-deck). It cannot fit inside one SM’s L1/shared memory, and often not even fully in L2. TFHE GPU execution repeatedly streams BSK data from slow memory during Blind Rotation. MNEMOS argues that PBS is therefore memory-bound. Its goal is to reuse each loaded BSK tile as much as possible before evicting it, instead of repeatedly fetching the same data from VRAM/L2.
+And MNEMOS proposes a way to put this huge BSK in small chunks such so that the GPU compute is not waiting for the BSK data that is arriving is too slow.
+
+To run the experiments you ran your project, and figure out the runtime scheduler as you mentioned for `GPUDFG.cpp` I would require NVIDIA GPU[CUDA]
+for the future direction is to change the way of scheduling, supported by a performance model.
+
+
+I believe you(professor) were also looking into OpenFHE and it does support GPU but using an external library. 
+Till we figure out the access to GPUs should I explore the OpenFHE only for CPU and benchmark the TFHE problem on OpenFHE CPU side parallelism. 
+
+Finally the STEM-OPT employment option:
+And it is alright if the employment option is not available as long as I can work on the project using the GPUs through VPN.
