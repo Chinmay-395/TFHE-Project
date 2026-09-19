@@ -39,8 +39,20 @@ make bench-gpu                # the A-E sweep with GPU offload
 targets work and run CPU-only (`sudo ./docker/host-setup.sh --no-gpu` to
 install just Docker).
 
+On a CloudLab GPU node there is a host-preparation step first -- profiling
+counters, clock stability and Docker's data-root all have to be set on the
+host, because a container cannot set them. Run it once per instantiation:
+
+```bash
+sudo ./docker/cloudlab-prep.sh --apply   # then reboot if it says so
+make cloudlab-check                      # must pass before any measurement run
+make bench-measure                       # the sweep you quote numbers from
+```
+
 Full guide, including the compute-capability portability problem and the
 compile-time / run-time debugging workflow: **[docs/DOCKER.md](docs/DOCKER.md)**.
+CloudLab bring-up, access checklist and the container's measurement limits:
+**[docs/CLOUDLAB.md](docs/CLOUDLAB.md)**.
 Build rationale and current status: [docs/DOCKERIZATION-LOG.md](docs/DOCKERIZATION-LOG.md).
 
 ---

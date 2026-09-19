@@ -45,9 +45,59 @@ RUN := docker run --rm $(TTY_FLAG) $(GPU_FLAG) \
 	-v "$(CURDIR)/notes:/workspace/notes" \
 	-w /workspace
 
+# $(RUN) above is the *correctness* profile: default containment, nothing
+# special. Measurement needs more, and each flag buys one specific thing:
+#
+#   --cap-add=SYS_ADMIN   GPU performance counters. Without it ncu and any
+#                         CUPTI collection fail with ERR_NVGPUCTRPERM -- and
+#                         the host also needs NVreg_RestrictProfilingToAdminUsers=0,
+#                         which only ./docker/cloudlab-prep.sh can set.
+#   --cap-add=PERFMON     perf_event_open, which Docker's default seccomp
+#   + seccomp=unconfined  profile blocks outright.
+#   --cap-add=SYS_NICE    sched_setscheduler/SCHED_FIFO, negative nice, and
+#   + ulimit rtprio       numactl --membind.
+#   --pid=host            nvidia-smi's per-process table is empty otherwise;
+#                         the PID namespace hides the very processes you want.
+#   --cpuset-cpus         affinity WITHOUT a CFS quota. Never use --cpus here:
+#                         quota throttling stops the container at 100ms period
+#                         boundaries and produces bimodal latency that looks
+#                         exactly like a scheduler pathology you would then go
+#                         chase for a day.
+#
+# These weaken containment, so they stay in a separate profile -- you always
+# know which numbers came from which environment.
+CPUSET ?= 0-$(shell echo $$(( $$(nproc) - 1 )))
+
+# entrypoint.sh infers these from nproc. That is fine for a smoke test, but
+# under --cpuset-cpus only sched_getaffinity-based paths follow the mask;
+# anything reading /proc/cpuinfo or /sys topology still sees every host core.
+# On a 64-core node pinned to 8 that is an 8x oversubscription which quietly
+# wrecks a thread-scaling curve. Set them explicitly for anything you quote.
+OMP_NUM_THREADS  ?= $(shell nproc)
+SDFG_NUM_THREADS ?= $(shell nproc)
+
+MEASURE := docker run --rm $(TTY_FLAG) $(GPU_FLAG) \
+	--ipc=host --pid=host \
+	--cap-add=SYS_ADMIN --cap-add=PERFMON --cap-add=SYS_NICE \
+	--security-opt seccomp=unconfined \
+	--ulimit memlock=-1 --ulimit stack=67108864 --ulimit rtprio=99 \
+	--cpuset-cpus="$(CPUSET)" \
+	-e OMP_NUM_THREADS="$(OMP_NUM_THREADS)" \
+	-e SDFG_NUM_THREADS="$(SDFG_NUM_THREADS)" \
+	-v "$(CURDIR)/examples:/workspace/examples" \
+	-v "$(CURDIR)/scripts:/workspace/scripts" \
+	-v "$(CURDIR)/notes:/workspace/notes" \
+	-w /workspace
+
+SWEEP_DIR := /workspace/examples/concrete-python/benchmark-06-30
+STAMP      = $(shell date +%Y%m%d-%H%M%S)
+SECS      ?= 30
+
 .DEFAULT_GOAL := help
 .PHONY: help build build-tfhe-gpu build-compiler shell bench bench-gpu \
         preflight demo demo-ml demo-tfhe demo-tfhe-gpu host-setup \
+        cloudlab-check cloudlab-prep cloudlab-revert \
+        shell-measure bench-measure profile-nsys profile-ncu perf-host \
         save load clean
 
 help: ## Show this help
@@ -104,6 +154,44 @@ demo-tfhe: ## tfhe-rs CPU smoke test (compiles on first run)
 
 demo-tfhe-gpu: ## tfhe-rs GPU smoke test (needs make build-tfhe-gpu)
 	$(RUN) $(IMAGE):tfhe-gpu tfhe-rs-gpu-demo
+
+# ------------------------------------------------------------- cloudlab ----
+# Run cloudlab-prep once per node instantiation. CloudLab reimages the disk
+# every time, so none of it survives to the next experiment.
+cloudlab-check: ## Verify this host is ready for measurement runs (no sudo needed)
+	@./docker/cloudlab-prep.sh --check
+
+cloudlab-prep: ## Apply host tuning + unlock profiling counters (needs sudo; may need reboot)
+	sudo ./docker/cloudlab-prep.sh --apply
+
+cloudlab-revert: ## Undo the host tuning before releasing the node
+	sudo ./docker/cloudlab-prep.sh --revert
+
+# ---------------------------------------------------------- measurement ----
+# Every target here gates on cloudlab-check first: a number collected on an
+# unprepared node is worse than no number, because it looks valid.
+shell-measure: cloudlab-check ## Shell with profiling capabilities granted
+	$(MEASURE) $(IMAGE):$(TAG) bash
+
+bench-measure: cloudlab-check ## A-E sweep with GPU offload, profiling caps and pinned CPUs
+	$(MEASURE) -e FHE_USE_GPU=1 -w $(SWEEP_DIR) \
+		$(IMAGE):$(TAG) python runtime_sweep.py
+
+profile-nsys: cloudlab-check ## Timeline profile of the sweep (CUDA + OpenMP + osrt)
+	$(MEASURE) -e FHE_USE_GPU=1 -w $(SWEEP_DIR) $(IMAGE):$(TAG) \
+		nsys profile --trace=cuda,nvtx,osrt,openmp --force-overwrite=true \
+		--output=results/nsys-$(STAMP) python runtime_sweep.py
+
+profile-ncu: cloudlab-check ## Per-kernel counters for the first PBS kernels (slow)
+	$(MEASURE) -e FHE_USE_GPU=1 -w $(SWEEP_DIR) $(IMAGE):$(TAG) \
+		ncu --target-processes all --set full --launch-count 20 \
+		--export results/ncu-$(STAMP) --force-overwrite \
+		python runtime_sweep.py
+
+perf-host: ## System-wide perf record on the HOST while a run is in flight (SECS=30)
+	@echo "Recording $(SECS)s system-wide. Container threads are ordinary host"
+	@echo "threads, so this sees them without touching the container at all."
+	sudo perf record -F 999 -a -g -o perf-$(STAMP).data -- sleep $(SECS)
 
 # ----------------------------------------------------------------- misc ----
 host-setup: ## Install Docker + NVIDIA Container Toolkit on this host (needs sudo)
