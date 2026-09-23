@@ -104,7 +104,8 @@ RUN if [ "${WITH_PROFILERS}" = "1" ]; then \
 # Rust. Kept in /opt so a non-root user can still use it.
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
         | sh -s -- -y --no-modify-path --profile minimal \
-          --default-toolchain "${RUST_VERSION}" --component rustfmt clippy \
+          --default-toolchain "${RUST_VERSION}" \
+          --component rustfmt --component clippy \
     && chmod -R a+rX,a+w "${CARGO_HOME}" "${RUSTUP_HOME}" \
     && rustc --version && cargo --version
 
@@ -115,7 +116,13 @@ FROM base AS python
 
 ARG CONCRETE_VERSION=2.11.0
 ARG CONCRETE_ML_VERSION=1.9.0
-ARG ZAMA_GPU_INDEX=https://pypi.zama.ai/gpu
+
+# CUDA wheels come from the GitHub release assets, not pypi.zama.ai -- that
+# index's TLS certificate expired 2026-04-29. See install-concrete-gpu.sh.
+ARG ZAMA_GPU_RELEASE_BASE=https://github.com/zama-ai/concrete/releases/download
+# sha256 of concrete_python-2.11.0-cp310-cp310-manylinux_2_28_x86_64.whl from
+# the v2.11.0-gpu release, verified 2026-09-23. Bump alongside CONCRETE_VERSION.
+ARG CONCRETE_GPU_SHA256=2d7267355240effdec1ecc34fac1dd21da342806dadb9b7aa481e938b7db06b2
 
 COPY docker/install-concrete-gpu.sh /usr/local/bin/install-concrete-gpu
 RUN chmod +x /usr/local/bin/install-concrete-gpu
@@ -123,13 +130,24 @@ RUN chmod +x /usr/local/bin/install-concrete-gpu
 # Two separate venvs because concrete-ml pins an older concrete-python than
 # the standalone one (1.9.0 -> 2.10.0, vs 2.11.0 here). Same split the host
 # setup uses.
+# The benchmarks run in this venv, so a missing CUDA wheel is a build failure:
+# use_gpu=True would otherwise fall back to CPU without saying so.
 RUN python3 -m venv "${VENV_ROOT}/concrete" \
-    && ZAMA_GPU_INDEX="${ZAMA_GPU_INDEX}" install-concrete-gpu \
+    && ZAMA_GPU_RELEASE_BASE="${ZAMA_GPU_RELEASE_BASE}" \
+       GPU_REQUIRED=1 EXPECT_SHA256="${CONCRETE_GPU_SHA256}" \
+       install-concrete-gpu \
         "${VENV_ROOT}/concrete" "concrete-python==${CONCRETE_VERSION}" \
     && "${VENV_ROOT}/concrete/bin/pip" install --no-cache-dir numpy pandas matplotlib pytest
 
+# concrete-ml 1.9.0 pins concrete-python==2.10.0, and Zama published no
+# v2.10.0-gpu release -- only v2.9.0-gpu and v2.11.0-gpu exist. Forcing 2.11.0
+# in here would break that pin, so this venv stays on the CPU wheel. It is used
+# for Concrete-ML *simulation* (examples/concrete-ml/logreg_simulate.py), which
+# does not execute FHE on a GPU anyway.
 RUN python3 -m venv "${VENV_ROOT}/concrete-ml" \
-    && ZAMA_GPU_INDEX="${ZAMA_GPU_INDEX}" install-concrete-gpu \
+    && ZAMA_GPU_RELEASE_BASE="${ZAMA_GPU_RELEASE_BASE}" \
+       GPU_REQUIRED=0 \
+       install-concrete-gpu \
         "${VENV_ROOT}/concrete-ml" "concrete-ml==${CONCRETE_ML_VERSION}"
 
 # The concrete venv is the default interpreter; the benchmarks run in it.
