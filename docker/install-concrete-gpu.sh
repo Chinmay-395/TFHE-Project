@@ -45,7 +45,12 @@ PIP="${VENV}/bin/pip"
 PY="${VENV}/bin/python"
 
 echo "==> ${VENV}: installing ${SPEC}"
-"${PIP}" install --no-cache-dir -q -U pip wheel setuptools
+# concrete/__init__.py does `__import__("pkg_resources").declare_namespace(...)`,
+# and setuptools >= 81 no longer ships pkg_resources. An unpinned `-U setuptools`
+# therefore makes `from concrete import fhe` fail with ModuleNotFoundError --
+# the whole package, not just the GPU check. Upstream's own deprecation warning
+# says to pin. Revisit when Concrete drops the pkg_resources namespace shim.
+"${PIP}" install --no-cache-dir -q -U pip wheel "setuptools<81"
 "${PIP}" install --no-cache-dir "${SPEC}"
 
 VERSION="$("${PY}" -c 'import importlib.metadata as m; print(m.version("concrete-python"))')"
